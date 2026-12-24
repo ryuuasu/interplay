@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="midnight-glass">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>INTERPLAY</title>
+  <link rel="icon" type="image/png" href="interplay.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="studio.css" />
+  <link rel="stylesheet" href="motion.css" />
+  <link rel="stylesheet" href="setup.css" />
+  <link rel="stylesheet" href="player-visuals.css" />
+  <link rel="stylesheet" href="polish.css" />
+  <link rel="stylesheet" href="wave-screen.css" />
+  <link rel="stylesheet" href="search-sources.css" />
+  <link rel="stylesheet" href="fullscreen-player.css" />
+  <link rel="stylesheet" href="settings.css" />
+  <link rel="stylesheet" href="donate.css" />
+  <link rel="stylesheet" href="audio-fx.css" />
+</head>
+<body>
+  <svg class="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M15 3l6 6-3 1-4 5v4l-9-9h4l5-4zM9.5 14.5L3 21"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4" fill="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.2" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><polygon points="19 5 9 12 19 19 19 5" fill="currentColor" stroke-width="1.6"/><line x1="6" y1="5" x2="6" y2="19"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><polygon points="5 5 15 12 5 19 5 5" fill="currentColor" stroke-width="1.6"/><line x1="18" y1="5" x2="18" y2="19"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><line x1="21" y1="21" x2="16.4" y2="16.4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
+    <symbol id="i-artist" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 5 0 0 1 14 0v1"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h3l3-9 4 18 4-13 3 4h3"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
+    <symbol id="i-vol-hi" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+    <symbol id="i-vol-lo" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></symbol>
+    <symbol id="i-vol-off" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+    <symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2.5a9.5 9.5 0 0 1 8.5 5.2"/></symbol>
+    <symbol id="i-spin" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 5 6"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 4v5h5M3.5 9a9 9 0 1 1 .8 8M12 7v5l3 2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></symbol>
+    <symbol id="i-network" viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0m-11 4a6 6 0 0 1 8 0"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.25"/></symbol>
+    <symbol id="i-storage" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20v-5m5 5V8m5 12V4m5 16v-9"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c4 0 0-5 4-6 3.5-.5 5-2 5-5 0-4-4-7-9-7Z"/><path d="M7.5 12h.2M11 8h.2M16 9h.2" stroke-width="3"/></symbol>
+  </svg>
+
+  <div class="app">
+    <canvas id="snowCanvas"></canvas>
+    <div class="ambient" aria-hidden="true">
+      <div class="glass-grain"></div>
+      <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
+      <img id="ambientImg" alt="" />
+      <i class="beat-light"></i>
+    </div>
+
+    <div id="splashScreen" class="splash">
+      <img class="splash-logo" src="interplay.png" alt="">
+      <div class="splash-title">INTERPLAY</div>
+      <div class="splash-status"><svg class="ic spin"><use href="#i-spin"/></svg><span id="splashStatusText">Готовим плеер…</span></div>
+      <div class="splash-bar"><i></i></div>
+    </div>
+
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="traffic" hidden>
+        <button type="button" id="btnClose" class="tl close" aria-label="Закрыть"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.4 2.4l5.2 5.2M7.6 2.4L2.4 7.6"/></svg></button>
+        <button type="button" id="btnMin" class="tl min" aria-label="Свернуть"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 5h6"/></svg></button>
+        <button type="button" id="btnMax" class="tl zoom" aria-label="Развернуть"><svg viewBox="0 0 10 10" fill="currentColor"><path d="M2 2h4.3L2 6.3zM8 8H3.7L8 3.7z"/></svg></button>
+      </div>
+      <div class="brand" data-tauri-drag-region>
+        <span class="brand-mark" aria-hidden="true" data-tauri-drag-region><img src="interplay.png" alt=""></span>
+        <span data-tauri-drag-region>INTERPLAY</span>
+        <span id="brandVersion" class="brand-ver"></span>
+      </div>
+    </header>
+
+    <div class="body">
+      <aside id="sidebar" class="sidebar">
+        <button type="button" id="btnToggleSidebar" class="side-toggle" aria-label="Свернуть или развернуть меню"><svg class="ic"><use href="#i-chev"/></svg></button>
+        <nav class="side-group">
+          <button type="button" class="side-btn" data-nav="wave" aria-label="Моя волна"><svg class="ic"><use href="#i-wave"/></svg><svg class="ic mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12h2.3c2.4 0 2.4-6.5 4.8-6.5s2.4 13 4.8 13 2.4-6.5 4.8-6.5h2.3"/><path d="M4.5 6.5h.01M19.5 17.5h.01" stroke-width="2.4"/></svg><span class="nav-label">Моя волна</span></button>
+          <button type="button" class="side-btn" data-nav="playlists" aria-label="Плейлисты"><svg class="ic"><use href="#i-grid"/></svg><svg class="ic mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="13.5" height="15" rx="3"/><path d="M7.5 2.8h9.2a3.3 3.3 0 0 1 3.3 3.3v9.2M10.6 15.1v-5l4-1.1v4.9"/><circle cx="9.3" cy="15.8" r="1.5"/><circle cx="13.3" cy="14.7" r="1.5"/></svg><span class="nav-label">Плейлисты</span><span id="totalPlaylistsBadge" class="side-badge">1</span></button>
+          <button type="button" class="side-btn active" data-nav="search" aria-label="Поиск"><svg class="ic"><use href="#i-search"/></svg><svg class="ic mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.8"/><path d="m15.6 15.6 5 5M8 7.9a3.8 3.8 0 0 1 2.6-1.1"/></svg><span class="nav-label">Поиск</span></button>
+        </nav>
+        <div class="side-group bottom">
+          <button type="button" class="side-btn" data-nav="settings" aria-label="Настройки"><svg class="ic"><use href="#i-gear"/></svg><svg class="ic mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3.5h6.6l.9 2.4 2 .9 2.3-.8 2 3.5-1.8 1.8v2.1l1.8 1.8-2 3.5-2.3-.8-2 .9-.9 2.4H8.7l-.9-2.4-2-.9-2.3.8-2-3.5 1.8-1.8v-2.1L1.5 9.5l2-3.5 2.3.8 2-.9.9-2.4z" transform="translate(1 1) scale(.92)"/><circle cx="12" cy="12" r="3.2"/></svg><span class="nav-label">Настройки</span></button>
+          <button type="button" class="side-btn donate" id="btnDonate" aria-label="Поддержать автора"><svg class="ic"><use href="#i-coin"/></svg><svg class="ic mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2 4.8 13c-2.1-2.2-2-5.3.2-7.3 2-1.9 4.9-1.8 7 .3 2.1-2.1 5-2.2 7-.3 2.2 2 2.3 5.1.2 7.3L12 20.2Z"/><path d="M7.2 9.1c.6-.9 1.4-1.3 2.3-1.2"/></svg><span class="nav-label">Поддержать</span></button>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <main class="player">
+          <div class="player-view-controls" role="group" aria-label="Расположение и размер плеера" hidden>
+            <button type="button" id="btnPlayerFullscreen" class="tool player-fullscreen-switch" aria-label="Развернуть приложение на весь экран" hidden>
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="player-enter-fullscreen" d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><path class="player-exit-fullscreen" d="M3 8h5V3m13 5h-5V3M3 16h5v5m13-5h-5v5"/></svg>
+              <span>На весь экран</span>
+            </button>
+          </div>
+          <div class="stage" id="stage">
+            <div class="vinyl"><div class="disc"><span class="vinyl-label"></span></div></div>
+            <div class="sleeve cover-wrapper" id="coverWrapper">
+              <img id="coverImg" alt="" hidden />
+              <div id="coverPlaceholder" class="cover-ph"><svg class="ic"><use href="#i-note"/></svg></div>
+            </div>
+          </div>
+
+          <div class="now">
+            <div class="now-title"><span id="trackTitle">Ничего не играет</span></div>
+            <div id="trackArtist" class="now-artist">Найдите трек в поиске</div>
+          </div>
+
+          <div class="seek">
+            <span id="currentTime">0:00</span>
+            <input type="range" id="seekBar" value="0" min="0" max="100" step="0.1" aria-label="Перемотка" />
+            <span id="duration">0:00</span>
+          </div>
+
+          <div class="transport">
+            <button type="button" id="btnShuffle" class="ctrl sm" aria-label="Перемешать"><svg class="ic"><use href="#i-shuffle"/></svg></button>
+            <button type="button" id="btnPrev" class="ctrl" aria-label="Предыдущий"><svg class="ic"><use href="#i-prev"/></svg></button>
+            <button type="button" id="btnPlay" class="ctrl play" aria-label="Играть / пауза"><svg class="ic"><use href="#i-play"/></svg></button>
+            <button type="button" id="btnNext" class="ctrl" aria-label="Следующий"><svg class="ic"><use href="#i-next"/></svg></button>
+            <button type="button" id="btnRepeat" class="ctrl sm" aria-label="Повтор: выкл"><svg class="ic"><use href="#i-repeat"/></svg><span id="repeatBadge" class="badge" hidden>1</span></button>
+          </div>
+
+          <div class="player-action-bar">
+          <div class="tools">
+            <button type="button" id="btnLike" class="tool" aria-label="В лайкнутые"><svg class="ic"><use href="#i-heart"/></svg></button>
+            <button type="button" id="btnMore" class="tool" aria-label="Ещё"><svg class="ic"><use href="#i-dots"/></svg></button>
+            <div class="volume">
+              <button type="button" id="btnMute" class="tool" aria-label="Звук"><svg class="ic"><use href="#i-vol-hi"/></svg></button>
+              <input type="range" id="volumeBar" min="0" max="1" step="0.01" value="0.8" />
+              <span id="volumePercent" class="vol-pct">80%</span>
+            </div>
+          </div>
+
+          <div class="player-shortcuts" role="group" aria-label="Инструменты плеера">
+            <button type="button" id="btnDownload" aria-label="Скачать трек"><svg class="ic"><use href="#i-download"/></svg></button>
+            <button type="button" id="btnSleep" data-panel="player" aria-label="Плеер и сон"><svg class="ic"><use href="#i-clock"/></svg></button>
+            <button type="button" id="btnLyrics" aria-label="Текст песни"><svg class="ic"><use href="#i-mic"/></svg></button>
+            <button type="button" id="btnEq" aria-label="Эквалайзер"><svg class="ic"><use href="#i-sliders"/></svg></button>
+            <button type="button" id="btnFx" aria-label="Скорость и эффекты"><svg class="ic"><use href="#i-wave"/></svg></button>
+          </div>
+          </div>
+          <div id="audioVisualizer" class="viz" aria-hidden="true"><canvas id="visualizerCanvas"></canvas></div>
+        </main>
+
+        <section class="content">
+          <div id="playlistsView" class="view" hidden>
+            <div class="view-head">
+              <div class="view-titles"><h2 class="view-title">Плейлисты</h2></div>
+              <button type="button" class="pill library-action" data-panel="library" aria-description="Резервная копия плейлистов и лайков без аудиофайлов">
+                <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span>Скачать медиатеку</span>
+              </button>
+              <div class="view-actions">
+                <button type="button" id="btnOpenImport" class="pill"><svg class="ic"><use href="#i-download"/></svg><span>Импорт</span></button>
+                <button type="button" id="btnNewPlaylist" class="pill primary"><svg class="ic"><use href="#i-plus"/></svg><span>Создать</span></button>
+              </div>
+            </div>
+            <div id="playlistsGrid" class="pl-grid"></div>
+          </div>
+
+          <div id="tracksView" class="view">
+            <div class="view-head">
+              <div class="view-titles">
+                <button type="button" id="btnBackToPlaylists" class="round-btn" aria-label="К плейлистам" hidden><svg class="ic"><use href="#i-chev"/></svg></button>
+                <img id="playlistHeaderCover" class="head-cover" alt="" hidden />
+                <div>
+                  <h2 id="viewTitle" class="view-title">Поиск</h2>
+                  <div id="viewSub" class="view-sub"></div>
+                </div>
+              </div>
+              <div class="view-actions">
+                <button type="button" class="pill library-action" id="btnHistory" data-do="history" aria-description="Недавно слушали" hidden>
+                  <svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>История</span>
+                </button>
+                <button type="button" id="btnPlayList" class="round-btn" aria-label="Слушать список с начала" hidden><svg class="ic"><use href="#i-play"/></svg></button>
+                <button type="button" id="btnRefreshWave" aria-label="Обновить волну" class="pill" hidden><svg class="ic"><use href="#i-refresh"/></svg><span>Обновить волну</span></button>
+                <button type="button" id="btnDeletePlaylist" class="round-btn danger" aria-label="Удалить плейлист" hidden><svg class="ic"><use href="#i-trash"/></svg></button>
+              </div>
+            </div>
+
+            <div id="searchBarBox" class="searchbar">
+              <svg class="ic lead"><use href="#i-search"/></svg>
+              <input type="text" id="searchInput" placeholder="Трек или исполнитель" autocomplete="off" spellcheck="false" />
+              <button type="button" id="btnClearSearch" class="clear" aria-label="Очистить" hidden><svg class="ic"><use href="#i-x"/></svg></button>
+              <kbd>Ctrl K</kbd>
+              <button type="button" id="btnSearch" class="go">Найти</button>
+            </div>
+            <div id="searchSources" class="search-sources" role="group" aria-label="Источники поиска">
+              <button type="button" class="search-source" data-search-source="all" aria-pressed="true" aria-label="Все источники" title="Все источники"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span>Все</span></button>
+            </div>
+            <div class="studio-bar" id="studioBar"></div>
+            <div id="playlistFilterBox" class="searchbar slim" hidden>
+              <svg class="ic lead"><use href="#i-search"/></svg>
+              <input type="text" id="playlistFilterInput" placeholder="Трек или исполнитель" autocomplete="off" spellcheck="false" />
+              <button type="button" id="btnClearFilter" class="clear" aria-label="Сбросить фильтр" hidden><svg class="ic"><use href="#i-x"/></svg></button>
+            </div>
+            <input id="audioFiles" type="file" accept="audio/*" multiple hidden />
+            <div id="deviceTrackActions" class="device-track-actions" hidden>
+              <button type="button" class="pill" id="btnAudioFiles" hidden aria-description="Можно выбрать несколько аудиофайлов"><svg class="ic"><use href="#i-plus"/></svg><span>Из файлов</span></button>
+              <button type="button" class="pill" id="btnDeviceTracks" hidden><svg class="ic"><use href="#i-download"/></svg><span>С устройства</span></button>
+              <button type="button" class="pill" id="btnPlaylistTracks" hidden aria-description="Из другого плейлиста"><svg class="ic"><use href="#i-copy"/></svg><span>Из плейлиста</span></button>
+            </div>
+
+            <ul id="resultsList" class="tracks"></ul>
+          </div>
+
+          <section id="discoveryView" class="view discovery-view" aria-labelledby="discoveryTitle" hidden>
+            <div class="view-head discovery-head">
+              <button type="button" class="round-btn discovery-back" id="discoveryBack" aria-label="Назад"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
+              <div class="studio-bar discovery-tabs" role="group" aria-label="Открыть раздел">
+                <button type="button" data-discovery-mode="artist" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-artist"/></svg><span>Артист</span></button>
+                <button type="button" data-discovery-mode="similar" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-wave"/></svg><span>Похожие</span></button>
+              </div>
+            </div>
+            <div id="discoveryScroll" class="discovery-scroll">
+              <div class="discovery-hero">
+                <div id="discoveryArt" class="discovery-art" aria-hidden="true"></div>
+                <div class="discovery-intro">
+                  <div id="discoveryKicker" class="discovery-kicker"></div>
+                  <h2 id="discoveryTitle" class="view-title" tabindex="-1"></h2>
+                  <p id="discoveryDetail" class="view-sub"></p>
+                  <button type="button" id="discoveryPlay" class="pill discovery-play" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Слушать</button>
+                </div>
+              </div>
+              <section id="discoveryAlbums" class="discovery-group" aria-labelledby="discoveryAlbumsTitle" hidden>
+                <h3 id="discoveryAlbumsTitle">Альбомы</h3>
+                <div id="discoveryAlbumList" class="discovery-albums"></div>
+              </section>
+              <section class="discovery-group discovery-track-group" aria-labelledby="discoveryTracksTitle">
+                <div class="discovery-section-head"><h3 id="discoveryTracksTitle">Треки</h3><span id="discoveryCount" class="view-sub"></span></div>
+                <p id="discoveryStatus" class="view-sub discovery-status" role="status" hidden></p>
+                <ul id="discoveryTracks" class="tracks discovery-tracks"></ul>
+              </section>
+            </div>
+          </section>
+
+          <div id="lyricsView" class="view" hidden>
+            <div class="view-head">
+              <div class="view-titles"><h2 id="lyricsSongTitle" class="view-title">Текст песни</h2></div>
+              <div class="view-actions"><button type="button" class="pill" id="karaoke" aria-pressed="false">Караоке</button><button type="button" id="btnCloseLyrics" class="pill"><svg class="ic"><use href="#i-x"/></svg><span>Закрыть</span></button></div>
+            </div>
+            <div id="lyricsContainer" class="lyrics"></div>
+          </div>
+
+          <div id="settingsView" class="view" hidden>
+            <div class="view-head settings-header">
+              <div class="settings-heading-copy">
+                <h2 class="view-title">Настройки</h2>
+                <p id="settingsSectionHint">Темы, визуализаторы, шрифты и оформление плеера</p>
+              </div>
+              <span class="settings-section-chip"><span class="settings-section-dot" aria-hidden="true"></span><span id="settingsSubtitle">Внешний вид</span></span>
+            </div>
+            <div class="settings-shell">
+            <div id="settingsTabs" role="tablist" aria-label="Разделы настроек" aria-orientation="horizontal">
+              <button type="button" role="tab" id="tab-design" data-settings="design" aria-controls="settingsPage" aria-selected="true" tabindex="0" aria-label="Внешний вид" title="Внешний вид"><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg><span>Внешний вид</span></button>
+              <button type="button" role="tab" id="tab-player" data-settings="player" aria-controls="settingsPage" aria-selected="false" tabindex="-1" aria-label="Звук" title="Звук"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span>Звук</span></button>
+              <button type="button" role="tab" id="tab-network" data-settings="network" aria-controls="settingsPage" aria-selected="false" tabindex="-1" aria-label="Источники" title="Источники"><svg class="ic" aria-hidden="true"><use href="#i-network"/></svg><span>Источники</span></button>
+              <button type="button" role="tab" id="tab-performance" data-settings="performance" aria-controls="settingsPage" aria-selected="false" tabindex="-1" aria-label="Система" title="Система"><svg class="ic" aria-hidden="true"><use href="#i-storage"/></svg><span>Система</span></button>
+              <button type="button" role="tab" id="tab-library" data-settings="library" aria-controls="settingsPage" aria-selected="false" tabindex="-1" aria-label="Медиатека" title="Медиатека"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span>Медиатека</span></button>
+              <button type="button" role="tab" id="tab-stats" data-settings="stats" aria-controls="settingsPage" aria-selected="false" tabindex="-1" aria-label="Статистика" title="Статистика"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Статистика</span></button>
+              <button type="button" role="tab" id="tab-about" data-settings="about" aria-controls="settingsPage" aria-selected="false" tabindex="-1" aria-label="О приложении" title="О приложении"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>О приложении</span></button>
+            </div>
+            <div class="settings" id="settingsPage" role="tabpanel" aria-labelledby="tab-design" tabindex="0">
+              <div class="card appearance-palettes" data-page="design">
+                <details id="settingsThemeFold" class="theme-fold">
+                  <summary class="theme-fold-summary">
+                    <span class="card-title">Тема оформления</span>
+                    <span class="theme-fold-current" id="settingsThemeCurrent"></span>
+                    <svg class="ic theme-fold-arrow" aria-hidden="true"><use href="#i-chev"/></svg>
+                  </summary>
+                  <div class="theme-fold-body">
+                    <div id="themeGrid" class="theme-grid"></div>
+                    <div class="theme-editor-slot" id="customThemeSlot" aria-hidden="true" inert>
+                      <div class="theme-editor-clip"><div id="customThemeEditor" class="theme-editor"></div></div>
+                    </div>
+                  </div>
+                </details>
+              </div>
+              <div class="card appearance-scenes" data-page="design">
+                <details class="theme-fold" open>
+                  <summary class="theme-fold-summary">
+                    <span class="card-title">Визуализаторы <span class="settings-count" id="settingsVisualizerCount">12</span></span>
+                    <span class="theme-fold-current" id="settingsVisualizerCurrent">Прибой</span>
+                    <svg class="ic theme-fold-arrow" aria-hidden="true"><use href="#i-chev"/></svg>
+                  </summary>
+                  <div class="theme-fold-body font-options" id="playerVisualizerOptions" role="group" aria-label="Визуализатор плеера">
+                    <label class="switch-row"><span>Показывать визуализатор<small>Цвет выбранной темы · ритм музыки</small></span><input type="checkbox" id="chkVisualizerEnabled" checked/><i></i></label>
+                    <button class="font-option" type="button" data-visualizer="tide" aria-pressed="true">
+                      <svg aria-hidden="true" viewBox="0 0 48 36"><g stroke-dasharray=".1 2.45"><path d="M2 25C10 25 14 9 23 10c6 0 8 7 11 7s7-3 12-1M2 30c10-1 14-13 22-13 6 0 9 7 14 7 3 0 6-1 8-2M2 34c9 0 16-10 23-10 8 0 12 7 21 5M5 18c8-1 11-13 21-13 6 0 10 5 15 4"/></g></svg>
+                      <strong>Прибой</strong><span>Слои волновых фронтов</span>
+                    </button>
+                    <button class="font-option" type="button" data-visualizer="horizon" aria-pressed="false">
+                      <svg aria-hidden="true" viewBox="0 0 48 36"><g stroke-dasharray=".1 2.5"><path d="M24 28C9 26 10 13 24 3c14 10 15 23 0 25ZM24 28C14 31 4 25 3 12c12 1 17 6 21 16ZM24 28c10 3 20-3 21-16-12 1-17 6-21 16ZM24 28C13 30 9 23 8 16m16 12c11 2 15-5 16-12M10 31h28"/></g></svg>
+                      <strong>Лотос</strong><span>Объёмные лепестки света</span>
+                    </button>
+                    <button class="font-option" type="button" data-visualizer="orbit" aria-pressed="false">
+                      <svg aria-hidden="true" viewBox="0 0 48 36"><g stroke-dasharray=".1 2.6"><path d="M6 17a18 13 0 0 1 36 0Q24 23 6 17ZM11 18c-6 7 3 7 0 15M18 20c5 5-4 9 2 13M24 20c-4 5 5 8 1 14M30 20c7 5-5 9 2 13M37 18q-3 6 1 10t-1 5M13 16q11-17 22 0"/></g></svg>
+                      <strong>Медуза</strong><span>Световой купол и нити</span>
+                    </button>
+                    <button class="font-option" type="button" data-visualizer="black-hole" aria-pressed="false">
+                      <svg aria-hidden="true" viewBox="0 0 48 36"><g stroke-dasharray=".1 2.4"><path d="M24 18 24 2m0 16 11-13m-11 13 20-3m-20 3 17 13m-17-13 3 16m-3-16-13 14m13-14L5 20m19-2L7 7M24 2l-4 4m4-4 4 4M35 5l-5 1m5-1-1 5M44 15l-5-3m5 3-4 3M41 31l-5-1m5 1-2-5M27 34l-4-4M11 32l1-5M5 20l5-3M7 7l5 2"/></g><circle cx="24" cy="18" r="3"/></svg>
+                      <strong>Одуванчик</strong><span>Парящие световые семена</span>
+                    </button>
+                    <button class="font-option" type="button" data-visualizer="mosaic" aria-pressed="false">
+                      <svg aria-hidden="true" viewBox="0 0 48 36"><g stroke-dasharray=".1 2.45"><path d="M3 8h42v22H3ZM10 14h28v10H10ZM17 18h14v2H17M3 30l7-6M45 30l-7-6M3 8l7 6M45 8l-7 6M24 2v12m0 10v10"/></g></svg>
+                      <strong>Лабиринт</strong><span>Движение внутри световых путей</span>
+                    </button>
+                    <button class="font-option" type="button" data-visualizer="supernova" aria-pressed="false">
+                      <svg aria-hidden="true" viewBox="0 0 48 36"><g stroke-dasharray=".1 2.8"><path d="M4 31 30 5M14 33 42 5M2 20 19 3M26 33l20-20"/></g><circle cx="30" cy="5" r="2"/><circle cx="42" cy="5" r="2"/><circle cx="19" cy="3" r="1.4"/><circle cx="46" cy="13" r="1.4"/></svg>
+                      <strong>Метеоры</strong><span>Стремительные следы частиц</span>
+                    </button>
+                    <button class="font-option" type="button" data-visualizer="constellation" aria-pressed="false">
+                      <svg aria-hidden="true" viewBox="0 0 48 36"><g stroke-dasharray=".1 2.4"><circle cx="24" cy="18" r="15"/><path d="M24 2C29 8 30 15 24 18 18 15 19 8 24 2Zm16 16c-6 5-13 6-16 0 3-6 10-5 16 0ZM24 34c-5-6-6-13 0-16 6 3 5 10 0 16ZM8 18c6-5 13-6 16 0-3 6-10 5-16 0ZM13 7q12 0 11 11Q13 19 13 7Zm22 0q0 12-11 11Q23 7 35 7Zm0 22q-12 0-11-11 11-1 11 11Zm-22 0q0-12 11-11 1 11-11 11Z"/></g><circle cx="24" cy="18" r="2"/></svg>
+                      <strong>Калейдоскоп</strong><span>Мандала из световых точек</span>
+                    </button>
+                    <button class="font-option" type="button" data-visualizer="neural" aria-pressed="false">
+                      <svg aria-hidden="true" viewBox="0 0 48 36"><g stroke-dasharray=".1 2.35"><path d="M4 19C2 8 13 5 20 9c6 4 9-8 17-4s10 12 5 19-9 5-16 5-9 6-17 1C6 27 9 22 4 19ZM10 18c-2-6 7-10 12-5s9-7 14-4 8 9 3 14-10 1-14 3-10 4-13-1c-2-3 1-5-2-7ZM17 18c0-5 8-1 10-3s6-5 9-1 1 7-3 7-8 3-12 1c-2-1-4-2-4-4Z"/></g><circle cx="7" cy="6" r="1.3"/><circle cx="44" cy="30" r="1.3"/></svg>
+                      <strong>Жидкий металл</strong><span>Переливающееся поле частиц</span>
+                    </button>
+                    <button class="font-option" type="button" data-visualizer="nebula" aria-pressed="false">
+                      <svg aria-hidden="true" viewBox="0 0 48 36"><g stroke-dasharray=".1 2.45"><path d="M24 2c9-1 16 6 17 15s-7 17-17 17S6 27 7 17 15 1 24 2ZM24 2C12 8 10 27 24 34M24 2c13 7 12 26 0 32M9 11q15 9 30-1M7 18q16 12 34 0M10 26q14 6 28-1M24 2q-4 16 0 32"/></g></svg>
+                      <strong>Сфера</strong><span>Органическая оболочка из частиц</span>
+                    </button>
+                    <button class="font-option" type="button" data-visualizer="ribbon" aria-pressed="false">
+                      <svg aria-hidden="true" viewBox="0 0 48 36"><g stroke-dasharray=".1 2.4"><path d="M2 10C14-4 27 24 46 7M2 14C14 0 27 28 46 11M2 19C14 5 27 33 46 16M2 24C14 10 27 38 46 21M2 29C14 15 27 43 46 26M8 5l1 20M17 8l1 20M26 13l1 19M35 14l1 18M43 10l1 17"/></g></svg>
+                      <strong>Шёлк</strong><span>Гофрированное световое полотно</span>
+                    </button>
+                    <button class="font-option" type="button" data-visualizer="pulse-grid" aria-pressed="false">
+                      <svg aria-hidden="true" viewBox="0 0 48 36"><g stroke-dasharray=".1 2.65"><path d="M4 10Q14 2 24 10T44 10M4 16q10-8 20 0t20 0M4 22q10-8 20 0t20 0M4 28q10-8 20 0t20 0M8 7v24m8-24v24m8-24v24m8-24v24m8-24v24"/></g></svg>
+                      <strong>Импульс</strong><span>Плавные волны по полю точек</span>
+                    </button>
+                    <button class="font-option" type="button" data-visualizer="rain" aria-pressed="false">
+                      <svg aria-hidden="true" viewBox="0 0 48 36"><g stroke-dasharray=".1 3"><path d="m8 2-4 17m13-14-4 22M26 2l-5 19M33 9l-5 24M43 3l-4 18M12 28l-1 5m31-7-2 7"/></g><path d="M3 32q7-3 14 0m15 2q6-3 12 0" stroke-dasharray=".1 2.6"/><circle cx="5" cy="19" r="1.5"/><circle cx="13" cy="27" r="1.5"/><circle cx="39" cy="21" r="1.5"/></svg>
+                      <strong>Дождь</strong><span>Мягкий светящийся дождь</span>
+                    </button>
+                    <small class="settings-note">Если частоты потока недоступны, анимация следует заданному ритму.</small>
+                  </div>
+                </details>
+              </div>
+              <div class="card" id="settingsTools" hidden>
+                <div class="card-title" id="settingsToolsTitle"></div>
+                <details class="theme-fold" id="settingsToolsFold" open>
+                  <summary class="theme-fold-summary" hidden>
+                    <span class="card-title" id="settingsToolsFoldTitle"></span>
+                    <span></span>
+                    <svg class="ic theme-fold-arrow" aria-hidden="true"><use href="#i-chev"/></svg>
+                  </summary>
+                  <div class="theme-fold-body" id="settingsToolsBody"></div>
+                </details>
+              </div>
+              <div class="card appearance-fonts" data-page="design">
+                <details class="theme-fold">
+                  <summary class="theme-fold-summary">
+                    <span class="card-title">Шрифт интерфейса</span>
+                    <span class="theme-fold-current" id="settingsFontCurrent">Manrope</span>
+                    <svg class="ic theme-fold-arrow" aria-hidden="true"><use href="#i-chev"/></svg>
+                  </summary>
+                  <div class="theme-fold-body font-options" id="interfaceFontOptions" role="group" aria-label="Шрифт интерфейса">
+                    <button class="font-option" type="button" data-interface-font="manrope" aria-pressed="true">
+                      <strong>Manrope</strong><span>Музыка с тобой · 123</span>
+                    </button>
+                    <button class="font-option" type="button" data-interface-font="pixelify" aria-pressed="false">
+                      <strong>Pixelify Sans</strong><span>Музыка с тобой · 123</span>
+                    </button>
+                    <button class="font-option" type="button" data-interface-font="comfortaa" aria-pressed="false">
+                      <strong>Comfortaa</strong><span>Музыка с тобой · 123</span>
+                    </button>
+                    <button class="font-option" type="button" data-interface-font="roboto-condensed" aria-pressed="false">
+                      <strong>Roboto Condensed</strong><span>Музыка с тобой · 123</span>
+                    </button>
+                    <button class="font-option" type="button" data-interface-font="oswald" aria-pressed="false">
+                      <strong>Oswald</strong><span>Музыка с тобой · 123</span>
+                    </button>
+                    <button class="font-option" type="button" data-interface-font="russo-one" aria-pressed="false">
+                      <strong>Russo One</strong><span>Музыка с тобой · 123</span>
+                    </button>
+                  </div>
+                </details>
+              </div>
+              <div class="card" data-page="player" hidden>
+                <div class="card-title">Воспроизведение</div>
+                <label class="switch-row"><span>Останавливаться в конце плейлиста</span><input type="checkbox" id="chkStopAtEnd" /><i></i></label>
+                <label class="switch-row"><span>Нормализация громкости<small>Автоматически выравнивает тихие и громкие треки</small></span><input type="checkbox" id="chkNormalize" /><i></i></label>
+                <button class="settings-eq" type="button" id="settingsEq" aria-controls="modalEq"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Открыть эквалайзер<svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
+              </div>
+              <div class="card settings-network" data-page="network" hidden>
+                <div class="card-title">Источники музыки и сеть</div>
+                <div class="network-summary">
+                  <span id="networkStatus" role="status"></span>
+                  <button type="button" class="btn" id="testSources"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Проверить отклик</button>
+                </div>
+                <p class="settings-note">Выберите кнопки для панели поиска. Режим «Все» продолжит искать во всех каталогах. Проверка измеряет время ответа сервера.</p>
+                <div id="sourceSettings"></div>
+              </div>
+              <div class="card cache-card" data-page="performance" hidden>
+                <div class="card-title">Кэш и система</div>
+                <div class="cache-row"><svg class="ic" aria-hidden="true"><use href="#i-wave"/></svg><span>Ссылки на потоки<output id="streamSize">…</output></span>
+                  <button type="button" class="btn" data-clear-cache="streams" aria-label="Очистить кэш потоков"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Очистить</button>
+                </div>
+                <div class="cache-row"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span>Тексты песен<output id="lyricsSize">…</output></span>
+                  <button type="button" class="btn" data-clear-cache="lyrics" aria-label="Очистить кэш текстов"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Очистить</button>
+                </div>
+                <p class="settings-note">Плейлисты и скачанные треки сохранятся.</p>
+              </div>
+              <div class="card" data-page="performance" hidden>
+                <div class="card-title">Нагрузка на устройство</div>
+                <label class="switch-row"><span>Режим производительности<small>Отключает анимации, свечение и размытие, чтобы снизить нагрузку на устройство.</small></span><input type="checkbox" id="chkEcoMode" /><i></i></label>
+                <label class="switch-row"><span>Показывать результаты по мере ввода</span><input type="checkbox" id="chkLiveSearch" /><i></i></label>
+              </div>
+              <div class="card" data-page="design">
+                <div class="card-title">Эффекты</div>
+                <label class="switch-row"><span>Снег в приложении</span><input type="checkbox" id="chkSnow"><i class="switch-ui"></i></label>
+              </div>
+              <div class="card" data-page="about" hidden>
+                <div class="card-title">О приложении</div>
+                <label class="switch-row" id="autoUpdateRow"><span>Автозагрузка обновлений<small id="autoUpdateStatus" role="status"></small></span><input type="checkbox" id="autoUpdate"><i></i></label>
+                <div class="release-actions">
+                  <button type="button" class="btn" id="showChanges">Что нового?</button>
+                  <button type="button" class="btn" id="checkRelease">Проверить обновления</button>
+                  <button type="button" class="btn" id="reopenInitialSetup">Мастер настройки</button>
+                </div>
+                <div id="inlineNotesSlot" class="inline-notes-slot" aria-hidden="true" inert>
+                  <div class="inline-notes-clip"><div id="inlineNotes"></div></div>
+                </div>
+                <p class="about" role="status" id="releaseStatus"></p>
+                <div class="settings-app-profile"><img src="interplay.png" alt="" width="44" height="44"><div><strong>INTERPLAY</strong><p class="about">Плеер с «Моей волной», несколькими музыкальными каталогами, эквалайзером и текстами в такт музыке.</p></div></div>
+              </div>
+            </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="trackContextMenu" class="menu" hidden>
+      <div id="contextMenuHeading" class="track-menu-heading" hidden>
+        <button type="button" id="contextMenuBack" aria-label="Назад"><svg class="ic"><use href="#i-chev"/></svg></button>
+        <span id="contextMenuTitle"></span>
+      </div>
+      <div id="contextMenuItems" class="menu-items"></div>
+    </div>
+
+    <div id="modalCreatePlaylist" class="modal" hidden>
+      <div class="modal-card">
+        <div class="modal-title">Новый плейлист</div>
+        <div class="modal-body create-row">
+          <label class="cover-pick" for="newPlaylistCoverInput">
+            <img id="newPlaylistPreview" alt="" hidden />
+            <span id="coverUploadText"><svg class="ic"><use href="#i-plus"/></svg>Обложка</span>
+          </label>
+          <input type="file" id="newPlaylistCoverInput" accept="image/*" hidden />
+          <div class="grow">
+            <input type="text" id="newPlaylistNameInput" class="field" placeholder="Название плейлиста" autocomplete="off" />
+            <div id="createErrorText" class="field-error"></div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btnCancelCreate" class="btn">Отмена</button>
+          <button type="button" id="btnConfirmCreate" class="btn primary">Создать</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modalImportAlbum" class="modal" hidden>
+      <div class="modal-card">
+        <div class="modal-title">Импорт плейлиста или альбома</div>
+        <div class="modal-body">
+          <label class="import-hint" for="importUrlInput">Яндекс Музыка · VK Музыка · Spotify · SoundCloud</label>
+          <textarea id="importUrlInput" class="field" rows="3" placeholder="Вставьте публичную ссылку или список треков" autocomplete="off" spellcheck="false"></textarea>
+          <small class="import-hint">Для VK вставьте ссылку «Поделиться», код виджета или список «Исполнитель — Название».</small>
+          <input type="text" id="importCustomNameInput" class="field" placeholder="Своё название (необязательно)" autocomplete="off" />
+          <div id="importStatusText" role="status" class="modal-status"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btnCancelImport" class="btn">Отмена</button>
+          <button type="button" id="btnConfirmImport" class="btn primary">Загрузить</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modalEq" class="modal" role="dialog" aria-modal="true" aria-labelledby="eqTitle" hidden>
+      <div class="modal-card eq-card">
+        <div class="modal-head eq-head">
+          <div class="eq-heading">
+            <div class="eq-heading-icon" aria-hidden="true"><svg class="ic"><use href="#i-sliders"/></svg></div>
+            <div class="eq-heading-copy">
+              <small class="eq-kicker">INTERPLAY · ЗВУК</small>
+              <h2 class="modal-title" id="eqTitle">Эквалайзер</h2>
+              <p>5 полос · от −12 до +12 дБ</p>
+            </div>
+          </div>
+          <div class="eq-head-actions">
+            <button type="button" id="eqPower" role="switch" aria-label="Эквалайзер" aria-checked="true"><span>Вкл.</span><i></i></button>
+            <button type="button" id="btnCloseEq" class="round-btn" aria-label="Закрыть"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+          </div>
+        </div>
+        <div class="eq-body">
+          <section class="eq-section" aria-labelledby="eqPresetTitle">
+            <h3 class="eq-section-label" id="eqPresetTitle">Профили звука</h3>
+            <div class="eq-presets" role="group" aria-label="Профили звука">
+              <button type="button" class="chip eq-preset-btn active" data-preset="flat">Обычный</button>
+              <button type="button" class="chip eq-preset-btn" data-preset="bass">Бас</button>
+              <button type="button" class="chip eq-preset-btn" data-preset="pop">Поп</button>
+              <button type="button" class="chip eq-preset-btn" data-preset="rock">Рок</button>
+              <button type="button" class="chip eq-preset-btn" data-preset="vocal">Вокал</button>
+              <button type="button" class="chip eq-preset-btn" data-preset="acoustic">Акустика</button>
+              <button type="button" class="chip eq-preset-btn" data-preset="electronic">Электро</button>
+              <button type="button" class="chip eq-preset-btn" data-preset="custom" hidden>Мой</button>
+            </div>
+          </section>
+          <section class="eq-section" aria-labelledby="eqAdjustTitle">
+            <div class="eq-section-heading"><h3 class="eq-section-label" id="eqAdjustTitle">Частотный баланс</h3><span>дБ</span></div>
+            <div class="eq-panel">
+              <div class="eq-plot" aria-hidden="true">
+                <svg viewBox="0 0 400 100" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="eqFade" x1="0" x2="0" y1="0" y2="1">
+                      <stop stop-color="currentColor" stop-opacity=".26"/>
+                      <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <path id="eqArea" fill="url(#eqFade)"/>
+                  <path id="eqCurve" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                </svg>
+              </div>
+              <div id="eqBands" class="eq-bands"></div>
+            </div>
+            <p class="eq-tip">Нажмите на значение полосы, чтобы сбросить её.</p>
+          </section>
+        </div>
+        <div class="eq-footer">
+          <button type="button" id="btnResetEq" class="pill">Сбросить</button>
+          <button type="button" id="eqSave" class="pill">Сохранить как «Мой»</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modalDonate" class="modal" role="dialog" aria-modal="true" aria-labelledby="donTitle" hidden>
+      <div class="modal-card don-card">
+        <div class="modal-head don-head">
+          <div class="don-heading">
+            <div class="don-logo" aria-hidden="true"><img src="interplay.png" alt="" width="42" height="42"></div>
+            <div class="don-heading-copy">
+              <small class="don-kicker">INTERPLAY · ПОДДЕРЖКА</small>
+              <h2 class="modal-title" id="donTitle">Поддержать проект</h2>
+              <p>Спасибо, что помогаете INTERPLAY развиваться.</p>
+            </div>
+          </div>
+          <button type="button" id="btnCloseDonate" class="round-btn" aria-label="Закрыть"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="don-grid">
+          <section class="don-block don-method don-method-da" aria-labelledby="donDaTitle">
+            <div class="don-method-kicker"><span>01</span> Онлайн-сервис</div>
+            <div class="don-block-head">
+              <div class="don-ico da" aria-hidden="true"><svg class="ic"><use href="#i-heart"/></svg></div>
+              <div><h3 id="donDaTitle">DonationAlerts</h3><small>Донат с сообщением на экран</small></div>
+            </div>
+            <div class="don-da-surface">
+              <span class="don-da-mark" aria-hidden="true"><svg class="ic"><use href="#i-coin"/></svg></span>
+              <span>Вы откроете страницу автора на DonationAlerts.</span>
+            </div>
+            <div class="don-actions">
+              <button type="button" id="btnOpenDA" class="btn primary"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span>Поддержать</span></button>
+              <button type="button" id="btnCopyDA" class="btn"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Скопировать ссылку</span></button>
+            </div>
+          </section>
+
+          <section class="don-block don-method don-method-sbp" aria-labelledby="donSbpTitle">
+            <div class="don-method-kicker"><span>02</span> Банковское приложение</div>
+            <div class="don-block-head">
+              <div class="don-ico sbp" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm4 0h3v7h-7v-3"/></svg>
+              </div>
+              <div><h3 id="donSbpTitle">Система быстрых платежей (СБП)</h3><small>Перейти по ссылке или отсканировать QR</small></div>
+            </div>
+            <div class="don-qr-row">
+              <div class="don-qr-box" id="sbpQrBox" role="img" aria-label="QR-код СБП"></div>
+              <div class="don-qr-side">
+                <div class="don-qr-status">Перевод по СБП без комиссии</div>
+                <p class="about">Наведите камеру телефона на QR-код или откройте ссылку в банковском приложении.</p>
+              </div>
+            </div>
+            <div class="don-actions">
+              <button type="button" id="btnOpenSBP" class="btn primary"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg><span>Открыть СБП</span></button>
+              <button type="button" id="btnCopySBP" class="btn"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Скопировать ссылку</span></button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div id="modalFx" class="modal" role="dialog" aria-modal="true" aria-labelledby="fxTitle" hidden>
+      <div class="modal-card fx-card">
+        <header class="modal-head fx-head">
+          <div class="fx-heading">
+            <div class="fx-heading-icon" aria-hidden="true"><svg class="ic"><use href="#i-wave"/></svg></div>
+            <div><small class="fx-kicker">INTERPLAY · ЗВУК</small><h2 class="modal-title" id="fxTitle">Скорость и эффекты</h2><p>Настройте характер звучания.</p></div>
+          </div>
+        </header>
+        <div class="fx-scroll">
+          <section class="fx-section" aria-label="Готовые профили">
+            <div class="fx-section-title"><span>Профили</span><small>Быстрые настройки</small></div>
+            <div class="eq-presets fx-presets">
+              <button type="button" class="chip fx-preset-btn active" data-fx="normal">
+                <svg class="fx-preset-icon" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 11h5l4-7 5 14 5-14 4 7h9"/></svg><strong>Обычный</strong><small>1.00×</small>
+              </button>
+              <button type="button" class="chip fx-preset-btn" data-fx="slowed">
+                <svg class="fx-preset-icon" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 13c6 0 6-7 12-7s6 9 12 9 4-4 8-4"/></svg><strong>Slowed</strong><small>0.85×</small>
+              </button>
+              <button type="button" class="chip fx-preset-btn" data-fx="slowed-reverb">
+                <svg class="fx-preset-icon" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 11h30M8 7q-4 4 0 8m5-12q-8 8 0 16m10-16q8 8 0 16m5-12q4 4 0 8"/></svg><strong>Slowed + Reverb</strong><small>0.84× · 45%</small>
+              </button>
+              <button type="button" class="chip fx-preset-btn" data-fx="nightcore">
+                <svg class="fx-preset-icon" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 12l6-8 6 14 6-14 6 14 6-8"/></svg><strong>Nightcore</strong><small>1.20×</small>
+              </button>
+            </div>
+          </section>
+          <section class="fx-section" aria-label="Ручная настройка">
+            <div class="fx-section-title"><span>Параметры</span><small>Изменяются сразу</small></div>
+            <div class="fx-meter-grid">
+              <div class="fx-meter">
+                <div class="fx-meter-head"><span class="fx-meter-icon" aria-hidden="true"><svg class="ic"><use href="#i-clock"/></svg></span><label for="fxSpeedRange">Скорость воспроизведения</label><b id="fxSpeedVal">1.00x</b></div>
+                <input type="range" id="fxSpeedRange" min="0.75" max="1.25" step="0.01" value="1" />
+                <div class="fx-meter-scale" aria-hidden="true"><span>0.75×</span><span>1.00×</span><span>1.25×</span></div>
+              </div>
+              <div class="fx-meter">
+                <div class="fx-meter-head"><span class="fx-meter-icon" aria-hidden="true"><svg class="ic"><use href="#i-wave"/></svg></span><label for="fxReverbRange">Реверберация (эхо)</label><b id="fxReverbVal">0%</b></div>
+                <input type="range" id="fxReverbRange" min="0" max="100" step="5" value="0" />
+                <div class="fx-meter-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+              </div>
+            </div>
+            <label class="switch-row fx-pitch">
+              <span class="fx-pitch-icon" aria-hidden="true"><svg class="ic"><use href="#i-note"/></svg></span>
+              <span><strong>Менять тон (Pitch)</strong><small>Тон голоса изменяется вместе со скоростью.</small></span>
+              <input type="checkbox" id="chkFxPitch" />
+              <i></i>
+            </label>
+          </section>
+        </div>
+        <footer class="modal-actions fx-footer">
+          <button type="button" id="btnResetFx" class="btn"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Сбросить</button>
+          <button type="button" id="btnCloseFx" class="btn primary">Готово</button>
+        </footer>
+      </div>
+    </div>
+
+    <div id="toastHost" class="toasts" aria-live="polite"></div>
+    <div id="centerToastHost" class="center-toast-host" aria-live="polite"></div>
+  </div>
+
+  <dialog id="releaseDialog" aria-labelledby="releaseTitle">
+    <header>
+      <strong id="releaseBadge"></strong>
+      <h2 id="releaseTitle"></h2>
+    </header>
+    <div id="releaseNotes"></div>
+    <p id="releaseHint" role="status"></p>
+    <div class="release-actions">
+      <button type="button" class="btn" id="releaseClose">Понятно</button>
+      <button type="button" class="btn primary" id="releaseInstall" hidden>Обновить</button>
+    </div>
+  </dialog>
+  <script src="assets/hls.light.min.js"></script>
+  <script src="lyrics-timing.js"></script>
+  <script src="lyrics-cache.js"></script>
+  <script src="player-visuals.js"></script>
+  <script src="theme-crossfade.js"></script>
+  <script src="track-quality.js"></script>
+  <script src="recommendation-engine.js"></script>
+  <script src="radio-queue.js"></script>
+  <script src="main.js"></script>
+  <script src="updates.js"></script>
+  <dialog id="deviceTracksDialog" aria-labelledby="deviceTracksTitle">
+    <header><h2 id="deviceTracksTitle">Треки с устройства</h2><button type="button" class="round-btn" id="deviceTracksClose" aria-label="Закрыть">×</button></header>
+    <p id="deviceTracksHint" aria-live="polite"></p>
+    <div id="deviceTracksTools"><input id="deviceTracksFilter" class="field" type="search" placeholder="Найти трек" aria-label="Найти трек"><button class="pill" type="button" id="deviceTracksAll">Выбрать все</button><button class="pill" type="button" id="deviceTracksClear">Снять выбор</button></div>
+    <div id="deviceTracksList"></div>
+    <footer><button class="btn" type="button" id="deviceTracksBack" hidden>Назад</button><button class="btn primary" type="button" id="deviceTracksNext" disabled>Далее</button></footer>
+  </dialog>
+  <script src="offline.js"></script>
+  <dialog id="studio" aria-labelledby="studioTitle"><header><h2 id="studioTitle"></h2><button aria-label="Закрыть" class="round-btn" id="studioClose">×</button></header><section></section><output role="status"></output></dialog>
+
+  <dialog id="initialSetup" aria-labelledby="setupTitle" aria-describedby="setupIntro">
+    <div class="setup-shell">
+      <svg class="setup-visualizer" aria-hidden="true" focusable="false" viewBox="0 0 900 640" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="setupVizTrace" gradientUnits="userSpaceOnUse" x1="-80" y1="0" x2="980" y2="0">
+            <stop stop-color="var(--setup-accent)" stop-opacity="0"/>
+            <stop offset=".18" stop-color="var(--setup-accent)" stop-opacity=".85"/>
+            <stop offset=".54" stop-color="var(--setup-accent-alt)" stop-opacity=".95"/>
+            <stop offset=".79" stop-color="var(--setup-accent)" stop-opacity=".72"/>
+            <stop offset="1" stop-color="var(--setup-accent-alt)" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="setupVizSpectrum" x1="0" x2="0" y1="0" y2="1">
+            <stop stop-color="var(--setup-accent-alt)" stop-opacity=".75"/>
+            <stop offset="1" stop-color="var(--setup-accent)" stop-opacity=".04"/>
+          </linearGradient>
+        </defs>
+        <g class="setup-viz-far" fill="none" stroke="url(#setupVizTrace)"><path d="M-130 291.7 L-120 289.2 L-110 286.4 L-100 283.4 L-90 280.5 L-80 278.1 L-70 276.3 L-60 275.5 L-50 276.0 L-40 277.6 L-30 280.2 L-20 283.7 L-10 287.4 L0 291.1 L10 294.2 L20 296.3 L30 297.3 L40 297.1 L50 295.8 L60 293.7 L70 291.3 L80 289.1 L90 287.3 L100 286.4 L110 286.4 L120 287.4 L130 289.1 L140 291.3 L150 293.5 L160 295.4 L170 296.8 L180 297.7 L190 298.3 L200 298.9 L210 300.1 L220 302.6 L230 306.7 L240 313.0 L250 321.5 L260 331.8 L270 343.5 L280 355.7 L290 367.2 L300 377.2 L310 384.7 L320 389.2 L330 390.4 L340 388.5 L350 384.1 L360 378.1 L370 371.4 L380 364.7 L390 358.7 L400 353.6 L410 349.3 L420 345.2 L430 340.8 L440 335.5 L450 328.6 L460 320.0 L470 309.9 L480 298.8 L490 287.8 L500 277.9 L510 270.1 L520 265.3 L530 264.0 L540 265.9 L550 270.5 L560 276.9 L570 283.8 L580 289.9 L590 294.1 L600 295.7 L610 294.3 L620 290.2 L630 284.1 L640 276.8 L650 269.4 L660 262.9 L670 257.9 L680 254.8 L690 253.6 L700 253.9 L710 255.3 L720 257.0 L730 258.5 L740 259.4 L750 259.7 L760 259.5 L770 259.3 L780 259.5 L790 260.8 L800 263.7 L810 268.4 L820 275.0 L830 283.1 L840 292.3 L850 301.9 L860 311.3 L870 319.6 L880 326.5 L890 331.5 L900 334.6 L910 336.0 L920 336.0 L930 335.1 L940 333.7 L950 332.2 L960 331.0 L970 330.2 L980 329.9 L990 329.8 L1000 329.6 L1010 329.2 L1020 328.2 L1030 326.6 L1040 324.3 L1050 321.3 L1060 318.1 L1070 314.9" opacity="0.36" stroke-width="1"/><path d="M-130 300.0 L-120 297.2 L-110 294.1 L-100 291.0 L-90 288.2 L-80 285.9 L-70 284.6 L-60 284.5 L-50 285.7 L-40 288.2 L-30 291.7 L-20 296.0 L-10 300.5 L0 304.8 L10 308.4 L20 311.2 L30 312.8 L40 313.3 L50 312.8 L60 311.8 L70 310.6 L80 309.6 L90 309.2 L100 309.6 L110 310.7 L120 312.6 L130 314.9 L140 317.2 L150 319.2 L160 320.6 L170 321.2 L180 321.2 L190 320.9 L200 320.7 L210 321.2 L220 323.1 L230 326.9 L240 332.9 L250 341.0 L260 350.9 L270 361.9 L280 373.0 L290 383.3 L300 391.7 L310 397.5 L320 400.3 L330 400.0 L340 396.9 L350 391.7 L360 385.3 L370 378.3 L380 371.6 L390 365.5 L400 360.1 L410 355.1 L420 349.8 L430 343.7 L440 336.2 L450 326.9 L460 315.8 L470 303.4 L480 290.4 L490 278.1 L500 267.5 L510 259.7 L520 255.5 L530 255.1 L540 258.3 L550 264.2 L560 271.9 L570 279.9 L580 287.0 L590 292.3 L600 295.0 L610 295.0 L620 292.6 L630 288.7 L640 284.0 L650 279.5 L660 276.0 L670 274.0 L680 273.7 L690 274.9 L700 277.0 L710 279.5 L720 281.8 L730 283.3 L740 284.0 L750 283.7 L760 283.0 L770 282.3 L780 282.2 L790 283.4 L800 286.3 L810 291.1 L820 297.8 L830 306.0 L840 315.1 L850 324.4 L860 333.2 L870 340.9 L880 346.9 L890 351.2 L900 353.6 L910 354.3 L920 353.9 L930 352.7 L940 351.2 L950 349.8 L960 348.6 L970 347.7 L980 347.1 L990 346.5 L1000 345.7 L1010 344.4 L1020 342.4 L1030 339.5 L1040 336.0 L1050 331.9 L1060 327.6 L1070 323.5" opacity="0.40" stroke-width="1"/><path d="M-130 309.6 L-120 306.7 L-110 303.5 L-100 300.5 L-90 297.9 L-80 296.0 L-70 295.3 L-60 295.9 L-50 297.9 L-40 301.2 L-30 305.5 L-20 310.4 L-10 315.6 L0 320.4 L10 324.5 L20 327.7 L30 329.9 L40 331.0 L50 331.4 L60 331.3 L70 331.2 L80 331.5 L90 332.3 L100 333.7 L110 335.8 L120 338.3 L130 340.8 L140 342.9 L150 344.4 L160 345.0 L170 344.6 L180 343.5 L190 342.0 L200 340.7 L210 340.4 L220 341.6 L230 344.7 L240 350.0 L250 357.4 L260 366.3 L270 376.1 L280 385.7 L290 394.3 L300 400.8 L310 404.8 L320 405.8 L330 404.0 L340 399.9 L350 394.1 L360 387.4 L370 380.6 L380 374.2 L390 368.3 L400 362.9 L410 357.5 L420 351.4 L430 344.0 L440 334.8 L450 323.6 L460 310.7 L470 296.7 L480 282.6 L490 269.7 L500 259.2 L510 252.1 L520 248.9 L530 249.9 L540 254.6 L550 262.0 L560 271.0 L570 280.2 L580 288.5 L590 294.8 L600 298.7 L610 300.2 L620 299.8 L630 298.2 L640 296.2 L650 294.7 L660 294.3 L670 295.2 L680 297.5 L690 300.7 L700 304.3 L710 307.6 L720 310.1 L730 311.4 L740 311.4 L750 310.3 L760 308.8 L770 307.3 L780 306.7 L790 307.5 L800 310.1 L810 314.8 L820 321.2 L830 329.0 L840 337.5 L850 346.1 L860 353.9 L870 360.5 L880 365.5 L890 368.7 L900 370.2 L910 370.3 L920 369.4 L930 367.9 L940 366.3 L950 364.9 L960 363.7 L970 362.8 L980 361.9 L990 360.9 L1000 359.4 L1010 357.2 L1020 354.2 L1030 350.3 L1040 345.7 L1050 340.7 L1060 335.5 L1070 330.8" opacity="0.43" stroke-width="1"/><path d="M-130 321.0 L-120 318.1 L-110 315.0 L-100 312.1 L-90 309.9 L-80 308.5 L-70 308.4 L-60 309.7 L-50 312.5 L-40 316.5 L-30 321.4 L-20 326.9 L-10 332.5 L0 337.6 L10 342.1 L20 345.6 L30 348.1 L40 349.8 L50 350.8 L60 351.6 L70 352.5 L80 353.8 L90 355.6 L100 357.9 L110 360.6 L120 363.4 L130 365.8 L140 367.5 L150 368.2 L160 367.7 L170 366.1 L180 363.6 L190 360.8 L200 358.4 L210 357.0 L220 357.2 L230 359.5 L240 363.8 L250 370.1 L260 377.7 L270 385.9 L280 393.7 L290 400.3 L300 404.8 L310 406.8 L320 406.1 L330 403.1 L340 398.2 L350 392.1 L360 385.7 L370 379.4 L380 373.6 L390 368.4 L400 363.4 L410 358.0 L420 351.5 L430 343.2 L440 332.9 L450 320.5 L460 306.5 L470 291.7 L480 277.3 L490 264.6 L500 254.8 L510 248.9 L520 247.4 L530 250.0 L540 256.3 L550 265.3 L560 275.5 L570 285.8 L580 295.0 L590 302.4 L600 307.5 L610 310.5 L620 312.1 L630 312.8 L640 313.5 L650 314.9 L660 317.3 L670 320.9 L680 325.4 L690 330.3 L700 334.9 L710 338.6 L720 340.8 L730 341.4 L740 340.5 L750 338.3 L760 335.7 L770 333.3 L780 331.9 L790 332.1 L800 334.1 L810 338.2 L820 344.0 L830 351.0 L840 358.6 L850 366.0 L860 372.6 L870 377.8 L880 381.5 L890 383.5 L900 384.0 L910 383.4 L920 382.1 L930 380.4 L940 378.8 L950 377.4 L960 376.3 L970 375.3 L980 374.3 L990 372.8 L1000 370.8 L1010 367.9 L1020 364.0 L1030 359.2 L1040 353.8 L1050 348.0 L1060 342.4 L1070 337.2" opacity="0.47" stroke-width="1"/><path d="M-130 334.3 L-120 331.5 L-110 328.6 L-100 326.1 L-90 324.2 L-80 323.4 L-70 323.9 L-60 325.9 L-50 329.3 L-40 333.8 L-30 339.2 L-20 345.0 L-10 350.7 L0 356.0 L10 360.5 L20 364.1 L30 366.8 L40 368.9 L50 370.5 L60 372.0 L70 373.7 L80 375.8 L90 378.4 L100 381.3 L110 384.3 L120 387.1 L130 389.1 L140 390.1 L150 389.7 L160 387.9 L170 384.8 L180 381.0 L190 376.8 L200 373.2 L210 370.6 L220 369.7 L230 370.9 L240 374.1 L250 379.0 L260 385.1 L270 391.5 L280 397.3 L290 401.7 L300 404.2 L310 404.3 L320 402.2 L330 398.2 L340 393.0 L350 387.1 L360 381.3 L370 376.1 L380 371.5 L390 367.3 L400 363.1 L410 358.2 L420 351.7 L430 343.2 L440 332.4 L450 319.5 L460 305.1 L470 290.2 L480 276.3 L490 264.5 L500 256.1 L510 251.8 L520 252.1 L530 256.5 L540 264.4 L550 274.7 L560 286.0 L570 297.2 L580 307.1 L590 315.2 L600 321.4 L610 325.8 L620 329.1 L630 332.0 L640 335.2 L650 339.2 L660 344.2 L670 350.0 L680 356.3 L690 362.4 L700 367.4 L710 371.0 L720 372.6 L730 372.1 L740 369.9 L750 366.4 L760 362.5 L770 359.0 L780 356.6 L790 355.9 L800 357.2 L810 360.4 L820 365.3 L830 371.2 L840 377.4 L850 383.4 L860 388.4 L870 392.2 L880 394.4 L890 395.2 L900 394.8 L910 393.6 L920 391.9 L930 390.2 L940 388.6 L950 387.4 L960 386.4 L970 385.5 L980 384.4 L990 382.7 L1000 380.2 L1010 376.7 L1020 372.2 L1030 366.8 L1040 360.8 L1050 354.6 L1060 348.7 L1070 343.5" opacity="0.50" stroke-width="1"/></g>
+        <g class="setup-viz-near" fill="none" stroke="url(#setupVizTrace)"><path d="M-130 349.7 L-120 347.1 L-110 344.4 L-100 342.2 L-90 340.7 L-80 340.5 L-70 341.5 L-60 344.0 L-50 347.8 L-40 352.7 L-30 358.3 L-20 364.1 L-10 369.7 L0 374.8 L10 379.2 L20 382.7 L30 385.4 L40 387.6 L50 389.6 L60 391.6 L70 393.9 L80 396.6 L90 399.7 L100 403.0 L110 406.0 L120 408.5 L130 409.8 L140 409.8 L150 408.2 L160 405.0 L170 400.5 L180 395.2 L190 389.7 L200 384.8 L210 381.1 L220 379.1 L230 379.2 L240 381.1 L250 384.6 L260 388.9 L270 393.4 L280 397.2 L290 399.5 L300 400.1 L310 398.6 L320 395.4 L330 390.9 L340 385.8 L350 380.7 L360 376.1 L370 372.3 L380 369.4 L390 366.7 L400 363.7 L410 359.7 L420 353.7 L430 345.5 L440 334.8 L450 322.0 L460 307.9 L470 293.7 L480 280.8 L490 270.5 L500 263.9 L510 261.6 L520 263.7 L530 269.9 L540 279.3 L550 290.6 L560 302.6 L570 314.2 L580 324.5 L590 333.0 L600 339.9 L610 345.5 L620 350.3 L630 355.1 L640 360.4 L650 366.6 L660 373.7 L670 381.2 L680 388.7 L690 395.3 L700 400.4 L710 403.3 L720 403.8 L730 402.0 L740 398.2 L750 393.3 L760 388.0 L770 383.3 L780 379.8 L790 378.1 L800 378.4 L810 380.6 L820 384.2 L830 388.7 L840 393.5 L850 397.8 L860 401.2 L870 403.3 L880 404.2 L890 403.8 L900 402.6 L910 400.9 L920 399.0 L930 397.4 L940 396.1 L950 395.1 L960 394.5 L970 393.7 L980 392.6 L990 390.8 L1000 388.0 L1010 384.2 L1020 379.3 L1030 373.6 L1040 367.3 L1050 361.0 L1060 355.2 L1070 350.1" opacity=".95" stroke-width="1.8"/><path d="M-130 366.9 L-120 364.5 L-110 362.1 L-100 360.2 L-90 359.1 L-80 359.3 L-70 360.8 L-60 363.6 L-50 367.7 L-40 372.6 L-30 378.1 L-20 383.6 L-10 388.9 L0 393.5 L10 397.4 L20 400.6 L30 403.1 L40 405.4 L50 407.5 L60 409.8 L70 412.5 L80 415.6 L90 419.0 L100 422.3 L110 425.1 L120 427.0 L130 427.5 L140 426.4 L150 423.4 L160 418.8 L170 412.9 L180 406.2 L190 399.5 L200 393.4 L210 388.7 L220 385.7 L230 384.6 L240 385.3 L250 387.3 L260 390.0 L270 392.6 L280 394.4 L290 394.9 L300 393.8 L310 391.1 L320 387.3 L330 382.8 L340 378.3 L350 374.5 L360 371.6 L370 369.8 L380 368.9 L390 368.1 L400 366.8 L410 364.0 L420 359.0 L430 351.4 L440 341.4 L450 329.3 L460 316.1 L470 303.2 L480 291.9 L490 283.5 L500 278.9 L510 278.6 L520 282.6 L530 290.3 L540 300.6 L550 312.5 L560 324.7 L570 336.2 L580 346.4 L590 355.0 L600 362.2 L610 368.4 L620 374.4 L630 380.7 L640 387.7 L650 395.6 L660 404.2 L670 412.9 L680 420.9 L690 427.6 L700 432.1 L710 433.9 L720 433.0 L730 429.6 L740 424.2 L750 417.7 L760 411.0 L770 405.0 L780 400.5 L790 397.7 L800 397.0 L810 398.0 L820 400.3 L830 403.3 L840 406.4 L850 409.0 L860 410.7 L870 411.3 L880 410.8 L890 409.5 L900 407.6 L910 405.6 L920 403.8 L930 402.4 L940 401.6 L950 401.2 L960 400.9 L970 400.5 L980 399.6 L990 397.9 L1000 395.0 L1010 391.1 L1020 386.0 L1030 380.3 L1040 374.1 L1050 368.0 L1060 362.5 L1070 357.9" opacity="0.50" stroke-width="1"/><path d="M-130 385.6 L-120 383.4 L-110 381.2 L-100 379.6 L-90 378.9 L-80 379.3 L-70 381.1 L-60 384.1 L-50 388.1 L-40 392.8 L-30 397.8 L-20 402.8 L-10 407.4 L0 411.3 L10 414.6 L20 417.2 L30 419.4 L40 421.5 L50 423.6 L60 426.1 L70 429.0 L80 432.2 L90 435.6 L100 438.7 L110 441.1 L120 442.3 L130 441.8 L140 439.5 L150 435.2 L160 429.3 L170 422.1 L180 414.2 L190 406.5 L200 399.5 L210 394.0 L220 390.2 L230 388.1 L240 387.7 L250 388.3 L260 389.4 L270 390.3 L280 390.4 L290 389.3 L300 386.9 L310 383.5 L320 379.5 L330 375.5 L340 372.2 L350 370.1 L360 369.5 L370 370.1 L380 371.5 L390 372.9 L400 373.4 L410 372.2 L420 368.5 L430 362.1 L440 353.0 L450 342.1 L460 330.4 L470 319.2 L480 309.8 L490 303.5 L500 301.0 L510 302.6 L520 308.2 L530 316.9 L540 327.8 L550 339.6 L560 351.4 L570 362.2 L580 371.7 L590 379.8 L600 386.9 L610 393.4 L620 400.0 L630 407.3 L640 415.5 L650 424.6 L660 434.1 L670 443.3 L680 451.4 L690 457.5 L700 461.0 L710 461.5 L720 458.9 L730 453.8 L740 446.8 L750 438.8 L760 430.8 L770 423.6 L780 418.0 L790 414.3 L800 412.5 L810 412.3 L820 413.2 L830 414.7 L840 416.2 L850 417.1 L860 417.2 L870 416.4 L880 414.8 L890 412.7 L900 410.4 L910 408.4 L920 406.9 L930 406.1 L940 405.9 L950 406.1 L960 406.5 L970 406.6 L980 406.0 L990 404.5 L1000 401.8 L1010 398.0 L1020 393.1 L1030 387.6 L1040 381.8 L1050 376.2 L1060 371.3 L1070 367.4" opacity="0.47" stroke-width="1"/><path d="M-130 405.4 L-120 403.3 L-110 401.3 L-100 399.9 L-90 399.4 L-80 400.0 L-70 401.8 L-60 404.6 L-50 408.4 L-40 412.6 L-30 416.9 L-20 421.1 L-10 424.7 L0 427.7 L10 430.1 L20 432.1 L30 433.8 L40 435.5 L50 437.5 L60 440.0 L70 442.9 L80 446.1 L90 449.4 L100 452.1 L110 453.9 L120 454.3 L130 452.8 L140 449.3 L150 443.9 L160 436.8 L170 428.6 L180 419.9 L190 411.4 L200 403.9 L210 397.8 L220 393.4 L230 390.6 L240 389.2 L250 388.7 L260 388.4 L270 387.8 L280 386.5 L290 384.1 L300 380.9 L310 377.2 L320 373.6 L330 370.7 L340 369.1 L350 369.2 L360 371.0 L370 374.3 L380 378.3 L390 382.0 L400 384.6 L410 385.1 L420 382.9 L430 377.8 L440 370.2 L450 360.8 L460 350.8 L470 341.5 L480 334.2 L490 330.0 L500 329.5 L510 332.8 L520 339.4 L530 348.6 L540 359.3 L550 370.5 L560 381.2 L570 390.7 L580 399.0 L590 406.0 L600 412.4 L610 418.7 L620 425.6 L630 433.4 L640 442.3 L650 451.9 L660 461.8 L670 471.0 L680 478.6 L690 483.7 L700 485.9 L710 484.7 L720 480.5 L730 473.7 L740 465.1 L750 455.8 L760 446.7 L770 438.6 L780 432.1 L790 427.6 L800 424.8 L810 423.5 L820 423.2 L830 423.2 L840 423.1 L850 422.5 L860 421.2 L870 419.2 L880 416.8 L890 414.2 L900 411.8 L910 410.1 L920 409.1 L930 409.0 L940 409.7 L950 410.7 L960 411.9 L970 412.6 L980 412.5 L990 411.4 L1000 409.1 L1010 405.6 L1020 401.1 L1030 396.1 L1040 390.9 L1050 386.0 L1060 381.9 L1070 378.9" opacity="0.43" stroke-width="1"/><path d="M-130 425.7 L-120 423.6 L-110 421.7 L-100 420.4 L-90 420.0 L-80 420.6 L-70 422.2 L-60 424.7 L-50 427.9 L-40 431.4 L-30 434.8 L-20 437.8 L-10 440.3 L0 442.2 L10 443.6 L20 444.8 L30 445.8 L40 447.2 L50 449.0 L60 451.3 L70 454.2 L80 457.3 L90 460.2 L100 462.5 L110 463.7 L120 463.2 L130 460.8 L140 456.4 L150 450.0 L160 442.0 L170 433.1 L180 423.9 L190 415.1 L200 407.4 L210 401.1 L220 396.4 L230 393.2 L240 391.1 L250 389.7 L260 388.3 L270 386.5 L280 384.1 L290 380.9 L300 377.4 L310 373.8 L320 371.1 L330 369.7 L340 370.1 L350 372.7 L360 377.3 L370 383.3 L380 389.9 L390 396.1 L400 400.7 L410 403.0 L420 402.3 L430 398.7 L440 392.6 L450 384.9 L460 376.7 L470 369.5 L480 364.3 L490 362.1 L500 363.2 L510 367.6 L520 374.8 L530 383.8 L540 393.7 L550 403.4 L560 412.3 L570 420.0 L580 426.4 L590 431.9 L600 437.2 L610 442.9 L620 449.5 L630 457.4 L640 466.4 L650 476.1 L660 485.8 L670 494.5 L680 501.2 L690 505.1 L700 505.7 L710 502.9 L720 497.0 L730 488.7 L740 478.9 L750 468.5 L760 458.6 L770 449.9 L780 442.9 L790 437.7 L800 434.2 L810 432.0 L820 430.5 L830 429.3 L840 427.8 L850 425.9 L860 423.4 L870 420.5 L880 417.5 L890 414.8 L900 412.7 L910 411.5 L920 411.3 L930 412.2 L940 413.8 L950 415.8 L960 417.8 L970 419.3 L980 419.8 L990 419.3 L1000 417.4 L1010 414.5 L1020 410.6 L1030 406.3 L1040 401.9 L1050 398.0 L1060 394.8 L1070 392.7" opacity="0.40" stroke-width="1"/><path d="M-130 445.8 L-120 443.7 L-110 441.8 L-100 440.5 L-90 440.0 L-80 440.4 L-70 441.7 L-60 443.7 L-50 446.1 L-40 448.6 L-30 450.8 L-20 452.6 L-10 453.8 L0 454.5 L10 454.9 L20 455.1 L30 455.6 L40 456.5 L50 458.0 L60 460.2 L70 462.9 L80 465.8 L90 468.4 L100 470.3 L110 470.8 L120 469.6 L130 466.4 L140 461.2 L150 454.1 L160 445.7 L170 436.6 L180 427.3 L190 418.7 L200 411.1 L210 405.0 L220 400.3 L230 397.0 L240 394.5 L250 392.4 L260 390.3 L270 387.7 L280 384.5 L290 381.0 L300 377.4 L310 374.6 L320 373.0 L330 373.4 L340 376.2 L350 381.5 L360 388.8 L370 397.5 L380 406.7 L390 415.0 L400 421.6 L410 425.4 L420 426.3 L430 424.1 L440 419.5 L450 413.5 L460 407.2 L470 401.9 L480 398.6 L490 398.0 L500 400.4 L510 405.4 L520 412.4 L530 420.6 L540 428.9 L550 436.5 L560 443.0 L570 448.1 L580 452.2 L590 455.8 L600 459.6 L610 464.3 L620 470.3 L630 477.8 L640 486.6 L650 496.0 L660 505.1 L670 512.9 L680 518.4 L690 520.9 L700 520.0 L710 515.6 L720 508.3 L730 498.8 L740 488.1 L750 477.1 L760 466.8 L770 457.9 L780 450.7 L790 445.2 L800 441.2 L810 438.3 L820 435.9 L830 433.6 L840 431.1 L850 428.1 L860 424.8 L870 421.3 L880 418.1 L890 415.5 L900 413.9 L910 413.5 L920 414.4 L930 416.3 L940 419.0 L950 422.1 L960 425.0 L970 427.2 L980 428.5 L990 428.6 L1000 427.4 L1010 425.0 L1020 422.0 L1030 418.5 L1040 415.1 L1050 412.2 L1060 410.1 L1070 408.9" opacity="0.36" stroke-width="1"/></g>
+        <g class="setup-viz-bars" fill="none" stroke="url(#setupVizSpectrum)" stroke-width="2.2" stroke-linecap="round"><path d="M28.0 567v-16.8 M39.3 567v-26.0 M50.6 567v-40.1 M61.9 567v-52.0 M73.2 567v-57.3 M84.5 567v-58.1 M95.8 567v-60.5 M107.1 567v-68.0 M118.4 567v-77.6 M129.7 567v-82.2 M141.0 567v-77.0 M152.3 567v-64.2 M163.6 567v-51.2 M174.9 567v-44.1 M186.2 567v-42.4 M197.5 567v-40.4 M208.8 567v-33.3 M220.1 567v-21.9 M231.4 567v-12.7 M242.7 567v-11.1 M254.0 567v-16.6 M265.3 567v-22.8 M276.6 567v-23.3 M287.9 567v-17.3 M299.2 567v-10.6 M310.5 567v-9.8 M321.8 567v-16.4 M333.1 567v-25.6 M344.4 567v-31.2 M355.7 567v-32.3 M367.0 567v-34.0 M378.3 567v-42.8 M389.6 567v-60.3 M400.9 567v-80.9 M412.2 567v-96.6 M423.5 567v-103.3 M434.8 567v-103.9 M446.1 567v-104.6 M457.4 567v-108.0 M468.7 567v-110.5 M480.0 567v-105.7 M491.3 567v-90.9 M502.6 567v-70.5 M513.9 567v-52.8 M525.2 567v-43.1 M536.5 567v-39.7 M547.8 567v-36.3 M559.1 567v-28.2 M570.4 567v-17.5 M581.7 567v-10.3 M593.0 567v-11.2 M604.3 567v-17.9 M615.6 567v-23.5 M626.9 567v-22.5 M638.2 567v-15.8 M649.5 567v-10.1 M660.8 567v-11.5 M672.1 567v-19.9 M683.4 567v-29.7 M694.7 567v-35.0 M706.0 567v-35.6 M717.3 567v-37.0 M728.6 567v-44.9 M739.9 567v-59.1 M751.2 567v-73.3 M762.5 567v-80.0 M773.8 567v-77.4 M785.1 567v-70.2 M796.4 567v-65.3 M807.7 567v-64.9 M819.0 567v-64.8 M830.3 567v-59.1 M841.6 567v-46.1 M852.9 567v-31.1 M864.2 567v-21.5 M875.5 567v-20.3"/></g>
+      </svg>
+      <header class="setup-header">
+        <div class="setup-brand">
+          <img src="interplay.png" alt="" width="42" height="42">
+          <div class="setup-brand-copy"><strong>INTERPLAY</strong><span>Настройка приложения</span></div>
+        </div>
+        <div class="setup-progress-area">
+          <span id="setupProgress" aria-live="polite"></span>
+          <ol class="setup-steps" aria-label="Этапы настройки">
+            <li data-setup-step="1"><span class="setup-step-number">1</span><span class="setup-step-name">Оформление</span></li>
+            <li data-setup-step="2"><span class="setup-step-number">2</span><span class="setup-step-name">Звук</span></li>
+            <li data-setup-step="3"><span class="setup-step-number">3</span><span class="setup-step-name">Медиатека</span></li>
+          </ol>
+        </div>
+      </header>
+      <div class="setup-body">
+        <div class="setup-lead">
+          <div class="setup-lead-copy">
+            <span id="setupKicker" class="setup-kicker"></span>
+            <h2 id="setupTitle" tabindex="-1"></h2>
+            <p id="setupIntro"></p>
+          </div>
+          <div class="setup-hero-art" aria-hidden="true">
+            <div class="setup-hero-orbit"></div>
+            <div class="setup-hero-record"><i></i></div>
+            <div class="setup-hero-cover"><img src="interplay.png" alt=""></div>
+            <div class="setup-hero-glass"><svg class="ic"><use href="#i-play"/></svg><i></i><i></i></div>
+          </div>
+        </div>
+        <div class="setup-work">
+          <aside id="setupPreview" class="setup-preview" aria-label="Предпросмотр на плеере" hidden>
+            <div class="setup-preview-head"><span>Предпросмотр плеера</span><span class="setup-live"><i></i> Live</span></div>
+            <div id="setupPlayerHost"></div>
+            <p id="setupPreviewHint"></p>
+          </aside>
+
+          <div id="setupPanels"></div>
+        </div>
+      </div>
+      <footer class="setup-footer">
+        <button type="button" class="btn" id="setupBack" hidden>Назад</button>
+        <button type="button" class="btn" id="setupSkip">Пропустить</button>
+        <button type="button" class="btn primary" id="setupNext">Начать настройку</button>
+      </footer>
+    </div>
+  </dialog>
+  <script src="wave-screen.js"></script>
+  <script src="studio.js"></script>
+  <script src="settings.js"></script>
+  <script src="setup.js"></script>
+  <script src="last-track.js"></script>
+</body>
+</html>

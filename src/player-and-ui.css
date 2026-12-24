@@ -1,0 +1,306 @@
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ui-anim-duration: 240ms;
+}
+
+.app-screen,
+.player-overlay,
+.lyrics-view {
+  padding-top: calc(var(--safe-top) + 12px);
+  padding-bottom: calc(var(--safe-bottom) + 16px);
+  padding-left: calc(var(--safe-left) + 16px);
+  padding-right: calc(var(--safe-right) + 16px);
+  box-sizing: border-box;
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
+.player-title-bar,
+.player-track-info,
+.player-track-title,
+.player-track-artist {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.player-sheet {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: calc(var(--safe-top) + 14px);
+  padding-bottom: calc(var(--safe-bottom) + 18px);
+  padding-left: calc(var(--safe-left) + 18px);
+  padding-right: calc(var(--safe-right) + 18px);
+  will-change: transform, opacity;
+  transform: translate3d(0, var(--player-drag-y, 0px), 0);
+  opacity: var(--player-drag-opacity, 1);
+}
+
+.player-sheet.is-animating {
+  transition:
+    transform 320ms var(--ease-smooth),
+    opacity 260ms ease-out;
+}
+
+.player-sheet.is-dragging {
+  transition: none;
+}
+
+.player-center-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  text-align: center;
+  min-height: 0;
+}
+
+.artwork-vinyl-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(74vw, 320px);
+  height: min(62vw, 270px);
+  margin: 0 auto;
+}
+
+.vinyl-disc {
+  position: relative;
+  width: 82%;
+  aspect-ratio: 1 / 1;
+  margin-left: 22%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, #141416 0 15%, #c85a32 15.5% 17%, #141416 17.5% 100%);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  animation: vinyl-spin 14s linear infinite;
+  animation-play-state: paused;
+}
+
+.vinyl-disc.is-playing {
+  animation-play-state: running;
+}
+
+.vinyl-disc::before {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.06) 0px,
+    rgba(255, 255, 255, 0.06) 1px,
+    transparent 2px,
+    transparent 5px
+  );
+}
+
+.vinyl-disc::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10%;
+  height: 10%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #0b0d10;
+}
+
+.player-cover-large {
+  position: relative;
+  z-index: 2;
+  width: 78%;
+  aspect-ratio: 1 / 1;
+  margin-right: 14%;
+  border-radius: 20px;
+  object-fit: cover;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+.player-meta-grouped {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 92%;
+}
+
+.player-title-centered {
+  margin: 0;
+  font-size: clamp(1.25rem, 4.8vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.player-artist-centered {
+  margin: 0;
+  font-size: clamp(0.95rem, 3.6vw, 1.1rem);
+  opacity: 0.78;
+}
+
+@keyframes vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.player-bottom-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  flex-wrap: wrap;
+}
+
+.player-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  cursor: pointer;
+  transition:
+    transform var(--ui-anim-duration) var(--ease-smooth),
+    background-color var(--ui-anim-duration) var(--ease-smooth),
+    opacity var(--ui-anim-duration) var(--ease-smooth);
+}
+
+.player-action-btn:active,
+.player-action-btn.is-active {
+  transform: scale(0.94);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.mini-player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-radius: 18px;
+}
+
+.mini-player-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: 8px;
+}
+
+.mini-player-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 6px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    transform var(--ui-anim-duration) var(--ease-smooth),
+    background-color var(--ui-anim-duration) var(--ease-smooth);
+}
+
+.mini-player-btn:active {
+  transform: scale(0.92);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.bottom-islands-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+  padding-bottom: max(6px, var(--safe-bottom));
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.nav-island-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(24, 28, 36, 0.85);
+  color: inherit;
+  cursor: pointer;
+  transition:
+    transform var(--ui-anim-duration) var(--ease-smooth),
+    background-color var(--ui-anim-duration) var(--ease-smooth),
+    border-color var(--ui-anim-duration) var(--ease-smooth);
+}
+
+.nav-island-btn:active,
+.nav-island-btn.is-active {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.settings-list,
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-item,
+.settings-card,
+.settings-toggle,
+.settings-select {
+  transition:
+    transform var(--ui-anim-duration) var(--ease-smooth),
+    background-color var(--ui-anim-duration) var(--ease-smooth),
+    border-color var(--ui-anim-duration) var(--ease-smooth),
+    box-shadow var(--ui-anim-duration) var(--ease-smooth),
+    opacity var(--ui-anim-duration) var(--ease-smooth);
+  animation: settings-item-enter var(--ui-anim-duration) var(--ease-smooth) both;
+}
+
+.settings-item:active,
+.settings-card:active {
+  transform: scale(0.985);
+}
+
+@keyframes settings-item-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

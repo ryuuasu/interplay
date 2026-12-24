@@ -1,0 +1,10 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:background="@drawable/widget_glass" android:padding="8dp" android:id="@+id/widget_root">
+<ImageView android:id="@+id/widget_art" android:layout_width="40dp" android:layout_height="40dp" android:scaleType="centerCrop" android:src="@mipmap/ic_launcher" android:contentDescription="INTERPLAY"/>
+<LinearLayout android:orientation="vertical" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:paddingStart="8dp" android:paddingEnd="2dp">
+<TextView android:id="@+id/widget_title" android:textSize="14sp" android:textColor="#FFFFFF" android:text="INTERPLAY" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end"/>
+<TextView android:id="@+id/widget_artist" android:textSize="12sp" android:textColor="#C3CEF5" android:text="Открыть" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:ellipsize="end"/>
+</LinearLayout>
+<ImageButton android:id="@+id/widget_previous" android:src="@android:drawable/ic_media_previous" android:contentDescription="Назад" android:background="@android:color/transparent" android:layout_width="42dp" android:layout_height="48dp"/>
+<ImageButton android:id="@+id/widget_play" android:src="@android:drawable/ic_media_play" android:contentDescription="Играть" android:background="@android:color/transparent" android:layout_width="42dp" android:layout_height="48dp"/>
+<ImageButton android:id="@+id/widget_next" android:src="@android:drawable/ic_media_next" android:contentDescription="Вперёд" android:background="@android:color/transparent" android:layout_width="42dp" android:layout_height="48dp"/>
+</LinearLayout>

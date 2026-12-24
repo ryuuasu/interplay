@@ -1,0 +1,20 @@
+{
+  "name": "interplay",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "version": "0.4.5",
+  "type": "module",
+  "scripts": {
+    "release:prepare": "node tools/release.mjs prepare",
+    "publish:update": "node tools/release.mjs publish",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  },
+  "dependencies": {
+    "@tauri-apps/plugin-opener": "^2.7.3",
+    "hls.js": "1.7.5",
+    "qrcode": "^1.5.4"
+  }
+}

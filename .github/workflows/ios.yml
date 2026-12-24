@@ -1,0 +1,44 @@
+name: INTERPLAY iPhone
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare tools
+        run: |
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+          command -v xcodegen || brew install xcodegen
+          command -v pod || brew install cocoapods
+          npm ci
+          xcodebuild -version
+      - name: Create Xcode project
+        env:
+          APPLE_DEVELOPMENT_TEAM: ${{ secrets.APPLE_DEVELOPMENT_TEAM }}
+        run: npm run tauri -- ios init --ci
+      - name: Install INTERPLAY icons
+        run: node .github/install-ios-icons.mjs
+      - name: Archive and sign
+        env:
+          APPLE_DEVELOPMENT_TEAM: ${{ secrets.APPLE_DEVELOPMENT_TEAM }}
+          IOS_CERTIFICATE: ${{ secrets.IOS_CERTIFICATE }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_MOBILE_PROVISION: ${{ secrets.IOS_MOBILE_PROVISION }}
+        run: |
+          : "${APPLE_DEVELOPMENT_TEAM:?}" "${IOS_CERTIFICATE:?}" "${IOS_CERTIFICATE_PASSWORD:?}" "${IOS_MOBILE_PROVISION:?}"
+          npm run tauri -- ios build --ci --export-method app-store-connect --build-number "$GITHUB_RUN_NUMBER"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: INTERPLAY-iOS
+          path: src-tauri/gen/apple/**/*.ipa
+          if-no-files-found: error
+          retention-days: 7

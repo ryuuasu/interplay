@@ -1,0 +1,47 @@
+name: INTERPLAY SideStore
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: sidestore
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare tools
+        run: |
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+          command -v xcodegen || brew install xcodegen
+          command -v pod || brew install cocoapods
+          npm ci
+          xcodebuild -version
+      - name: Build unsigned iPhone release
+        run: |
+          npm run tauri -- ios init --ci
+          node .github/install-ios-icons.mjs
+          npm run tauri -- ios build --ci --no-sign --build-number "$GITHUB_RUN_NUMBER"
+      - name: Verify IPA
+        run: |
+          ipa=$(find src-tauri/gen/apple -name '*.ipa' -type f -print -quit)
+          test -s "$ipa"
+          unzip -q "$ipa" -d "$RUNNER_TEMP/verify"
+          app=("$RUNNER_TEMP"/verify/Payload/*.app)
+          plist="$app/Info.plist"
+          version=$(plutil -extract CFBundleShortVersionString raw "$plist")
+          test "$version" = "$(node -p "require('./package.json').version")"
+          binary=$(plutil -extract CFBundleExecutable raw "$plist")
+          lipo "$app/$binary" -verify_arch arm64
+          cp "$ipa" "INTERPLAY-$version.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: INTERPLAY-SideStore
+          path: INTERPLAY-*.ipa
+          if-no-files-found: error
+          retention-days: 7

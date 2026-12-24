@@ -1,0 +1,74 @@
+/* Use the available width for every enabled shortcut. */
+#searchSources {
+  display:flex;
+  align-items:center;
+  flex:0 0 auto;
+  min-width:0;
+  max-width:100%;
+  gap:5px;
+  margin:-4px 0 8px;
+  padding:5px;
+  border:1px solid rgb(var(--ink-rgb)/.10);
+  border-radius:15px;
+  background:rgb(var(--bg2-rgb)/.50);
+  flex-wrap:wrap;
+  scrollbar-width:none;
+  white-space:nowrap;
+}
+#searchSources[hidden] {display:none!important}
+#searchSources .search-source,.search-all-fallback {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  gap:6px;
+  padding:0 12px;
+  border-radius:11px;
+  border:1px solid rgb(var(--ink-rgb)/.10);
+  background:rgb(var(--bg-rgb)/.40);
+  box-shadow:none;
+  color:var(--text);
+  font-size:12px;
+  font-weight:650;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:background .22s ease,color .22s ease,border-color .22s ease,transform .22s ease;
+}
+#searchSources .search-source {height:32px;min-height:32px;position:relative;line-height:1}
+#searchSources .search-source[data-search-source=all] {font-weight:760}
+#searchSources .search-source .ic {width:13px;height:13px;flex:none;stroke-width:1.75;opacity:.8}
+#searchSources .search-source[aria-pressed="true"] .ic {opacity:1}
+#searchSources .search-source[aria-pressed="true"],.search-all-fallback {
+  border-color:rgb(var(--accent-rgb)/.45);
+  background:linear-gradient(125deg,rgb(var(--accent-rgb)/.19),rgb(var(--accent2-rgb)/.075));
+  color:var(--text);
+}
+#searchSources .search-source:is(:focus-visible,:hover),.search-all-fallback:is(:focus-visible,:hover) {
+  border-color:var(--accent);
+  background:rgb(var(--accent-rgb)/.17);
+}
+#searchSources .search-source:active,.search-all-fallback:active {transform:scale(.97)}
+#searchSources .search-source[aria-pressed="true"] {box-shadow:inset 0 1px 0 rgb(255 255 255/.08)}
+#searchSources .search-source[aria-pressed="true"] .ic {color:var(--accent)}
+#searchSources .search-source:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+.search-all-fallback {margin-top:5px;min-height:36px}
+@media (max-width:820px),(pointer:coarse) {
+  #searchSources {margin:-2px 0 5px}
+  .search-all-fallback {min-height:44px}
+}
+@media (max-width: 700px) {
+  #searchSources {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px}
+  #searchSources .search-source {
+    gap:4px;padding-inline:3px;min-width:0;font-size:clamp(10px,2.7vw,12px);border-radius:11px;
+    white-space:normal;overflow-wrap:anywhere;line-height:1.15;height:auto;min-height:36px;
+  }
+}
+@media (max-width: 360px) {
+  #searchSources .search-source .ic {display:none}
+}
+@media (pointer:coarse) and (min-height:700px) {
+  #searchSources .search-source {min-height:44px}
+}
+@media (prefers-reduced-motion:reduce) {
+  #searchSources .search-source,.search-all-fallback {transition:none}
+}

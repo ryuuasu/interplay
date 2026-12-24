@@ -1,0 +1,163 @@
+
+/* Short, shared motion for UI state changes. No animation delays the action. */
+:root {
+  --motion-feedback: 145ms;
+  --motion-enter: 250ms;
+  --motion-leave: 145ms;
+  --motion-out: cubic-bezier(.22, 1, .36, 1);
+}
+@media all {
+  body:not(.eco-mode) :where(.side-btn, .menu-item, .menu-tab, .mini-btn, .chip, .platform-chip,
+      .pl-card, .theme-card, .ctx-pill, .round-btn, .go, .btn, .pill,
+      .traffic button, .mob-collapse-btn, .ipx-mi, .ipx-btn, .ipx-icon-btn) {
+    transition: scale var(--motion-feedback) var(--motion-out), color var(--motion-feedback),
+      background-color var(--motion-feedback), border-color var(--motion-feedback),
+      transform var(--motion-feedback) var(--motion-out), box-shadow var(--motion-feedback);
+  }
+  body:not(.eco-mode) :is(.side-btn, .menu-item, .menu-tab, .mini-btn, .chip, .platform-chip,
+      .pl-card, .theme-card, .ctx-pill, .round-btn, .go, .btn, .pill,
+      .traffic button, .mob-collapse-btn, .ipx-mi, .ipx-btn, .ipx-icon-btn):active {
+    scale: .975;
+  }
+  body:not(.eco-mode) :is(.side-btn.active > .ic, .tool.active > .ic, .ctrl.sm.active > .ic) {
+    animation: ip-feedback var(--motion-enter) var(--motion-out);
+  }
+  body:not(.eco-mode) .side-btn.active::before { animation: ip-fade 210ms ease-out; }
+  body:not(.eco-mode) .track-item.active .item-title { animation: ip-fade 205ms var(--motion-out); }
+  body:not(.eco-mode) :is(.track-item, .song, .job, .studio-choice-menu [role="option"], .switch-row) {
+    transition: color var(--motion-feedback), background-color var(--motion-feedback), border-color var(--motion-feedback);
+  }
+  body:not(.eco-mode) :is(.track-actions, .studio-bar) button .ic {
+    transition: color var(--motion-feedback), scale var(--motion-feedback) var(--motion-out);
+  }
+  body:not(.eco-mode) :is(.track-actions, .studio-bar) button:active .ic { scale: .88; }
+  body:not(.eco-mode) :is(.seek, .volume, #studio section) input[type="range"]::-webkit-slider-thumb {
+    transition: transform var(--motion-feedback) var(--motion-out);
+  }
+  body:not(.eco-mode) :is(.seek, .volume, #studio section) input[type="range"]:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+  body:not(.eco-mode) .studio-choice-trigger .ic {
+    transition: transform 165ms var(--motion-out);
+  }
+  body:not(.eco-mode) .studio-choice-menu [aria-selected="true"] .ic,
+  body:not(.eco-mode) .theme-card.selected .theme-check {
+    animation: ip-feedback 220ms var(--motion-out);
+  }
+  body:not(.eco-mode) :is(#studio output:not(:empty), #found:not(:empty), #importStatusText:not(:empty), .modal-status:not(:empty)) {
+    animation: ip-fade 175ms var(--motion-out);
+  }
+  body:not(.eco-mode) :is(.ipx-menu, .ipx-toast, .ipx-view) {
+    animation: ip-fade-slide var(--motion-enter) var(--motion-out);
+  }
+  body:not(.eco-mode) .stage #coverImg.loaded {
+    animation: ip-art 320ms var(--motion-out);
+  }
+  body:not(.eco-mode) :is(.view, #stage, #btnRefreshWave) :focus-visible {
+    transition: outline-color var(--motion-feedback), box-shadow var(--motion-feedback);
+  }
+  body:not(.eco-mode) #btnRefreshWave[aria-busy='true'] .ic { animation: spin 850ms linear infinite; }
+  body:not(.eco-mode) .studio-bar button[aria-pressed='true'] { animation: ip-feedback 200ms var(--motion-out); }
+  @keyframes ip-feedback { from { opacity: .65; scale: .85; } 70% { scale: 1.035; } }
+  @keyframes ip-fade { from { opacity: .55; } }
+  @keyframes ip-fade-slide { from { opacity: .4; translate: 0 6px; } }
+  @keyframes ip-art { from { scale: 1.025; } }
+
+  /* Fullscreen feedback uses transforms on the icon/control, not geometry or
+     interpolated shadows on top of a continuously updating visualizer. */
+  body:not(.eco-mode) .workspace > .player.mob-expanded.dock-expanded :is(.transport button,.player-action-bar button,.full-next-card button,.mob-collapse-btn) {
+    transition:transform 180ms var(--motion-out),background-color var(--motion-feedback),color var(--motion-feedback),opacity var(--motion-feedback);
+  }
+  body:not(.eco-mode) .workspace > .player.mob-expanded.dock-expanded .player-action-bar button .ic {
+    transition:scale 180ms var(--motion-out),opacity var(--motion-feedback);
+  }
+  body:not(.eco-mode) .workspace > .player.mob-expanded.dock-expanded .player-action-bar button:enabled:active .ic {scale:.88}
+  body:not(.eco-mode) .workspace > .player.mob-expanded.dock-expanded .transport button:focus-visible {
+    outline:2px solid var(--accent);outline-offset:3px;
+  }
+
+  /* Native dialogs have an actual dismiss transition without a click-blocking clone. */
+  @supports (transition-behavior: allow-discrete) {
+    body:not(.eco-mode) :is(#studio, #releaseDialog) {
+      opacity: 0;
+      translate: 0 6px;
+      transition: opacity var(--motion-leave) ease-out, translate var(--motion-leave) ease-out,
+        display var(--motion-leave) allow-discrete, overlay var(--motion-leave) allow-discrete;
+    }
+    body:not(.eco-mode) :is(#studio, #releaseDialog)[open] {
+      opacity: 1;
+      translate: 0 0;
+      transition-duration: var(--motion-enter);
+      animation: none;
+    }
+    body:not(.eco-mode) :is(#studio, #releaseDialog)::backdrop {
+      opacity: 0;
+      transition: opacity var(--motion-leave), display var(--motion-leave) allow-discrete,
+        overlay var(--motion-leave) allow-discrete;
+    }
+    body:not(.eco-mode) :is(#studio, #releaseDialog)[open]::backdrop {
+      opacity: 1;
+      transition-duration: var(--motion-enter);
+      animation: none;
+    }
+    @starting-style {
+      body:not(.eco-mode) :is(#studio, #releaseDialog)[open] { opacity: .65; translate: 0 6px; }
+      body:not(.eco-mode) :is(#studio, #releaseDialog)[open]::backdrop { opacity: 0; }
+    }
+  }
+}
+
+@supports (transition-behavior: allow-discrete) {
+  .modal {
+    animation: none;
+    transition: opacity var(--motion-leave), display var(--motion-leave) allow-discrete;
+  }
+  .modal .modal-card {
+    animation: none;
+    transition: translate var(--motion-enter) var(--motion-out);
+  }
+  .modal[hidden] { opacity: 0; pointer-events: none; }
+  .modal[hidden] .modal-card { translate: 0 8px; }
+  @starting-style {
+    .modal:not([hidden]) { opacity: 0; }
+    .modal:not([hidden]) .modal-card { translate: 0 12px; }
+  }
+}
+
+html.is-background *, html.is-background *::before, html.is-background *::after {
+  animation-play-state: paused !important;
+}
+@media all {
+  html.motion-off :not(#initialSetup, #initialSetup *),
+  html.motion-off :not(#initialSetup, #initialSetup *)::before,
+  html.motion-off :not(#initialSetup, #initialSetup *)::after,
+  html.motion-off dialog:not(#initialSetup)::backdrop {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  }
+  html.motion-off body :not(#initialSetup *):is(.side-btn, .menu-item, .menu-tab, .mini-btn, .chip, .platform-chip,
+     .pl-card, .theme-card, .ctx-pill, .round-btn, .go, .btn, .pill,
+     .traffic button, .mob-collapse-btn, .ipx-mi, .ipx-btn, .ipx-icon-btn):active { scale: none; }
+  html.motion-off .splash-bar i { width: 100%; }
+  html.motion-off .lyric-word.singing { background: none; color: var(--accent); transform: none; }
+}
+body.eco-mode .splash-bar i { width: 100%; }
+
+
+/* Animate the palette channels used directly by the app gradients and glass. */
+@property --bg-rgb { syntax: '<number>+'; inherits: true; initial-value: 7 11 24; }
+@property --bg2-rgb { syntax: '<number>+'; inherits: true; initial-value: 20 27 58; }
+@property --ink-rgb { syntax: '<number>+'; inherits: true; initial-value: 244 247 252; }
+@property --accent-rgb { syntax: '<number>+'; inherits: true; initial-value: 96 165 250; }
+@property --accent2-rgb { syntax: '<number>+'; inherits: true; initial-value: 167 139 250; }
+@property --blob-a { syntax: '<number>+'; inherits: true; initial-value: 59 130 246; }
+@property --blob-b { syntax: '<number>+'; inherits: true; initial-value: 139 92 246; }
+@property --blob-c { syntax: '<number>+'; inherits: true; initial-value: 34 211 238; }
+@property --on-accent { syntax: '<color>'; inherits: true; initial-value: #07101f; }
+@media (prefers-reduced-motion: no-preference) {
+  :root.theme-crossfade:not(.motion-off) {
+    transition-property: --surface-bg, --surface-bg2, --bg-rgb, --bg2-rgb, --ink-rgb,
+      --accent-rgb, --accent2-rgb, --blob-a, --blob-b, --blob-c, --on-accent;
+    transition-duration: 360ms;
+    transition-timing-function: cubic-bezier(.27, .61, .35, 1);
+  }
+}

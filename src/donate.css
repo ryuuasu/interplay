@@ -1,0 +1,198 @@
+/* Support uses the same palette as INTERPLAY; payment actions remain in main.js. */
+#modalDonate {
+  --don-border: rgb(var(--ink-rgb) / .12);
+  --don-muted: rgb(var(--ink-rgb) / .66);
+  --don-panel: rgb(var(--bg2-rgb) / .92);
+  --don-well: rgb(var(--bg-rgb) / .56);
+  --don-tint: rgb(var(--accent-rgb) / .12);
+  grid-template-rows: minmax(0,1fr);
+  grid-template-columns: minmax(0,1fr);
+  padding: max(12px,var(--inset-top)) max(12px,var(--inset-right)) max(12px,var(--inset-bottom)) max(12px,var(--inset-left));
+  background: rgb(0 0 0 / .62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+#modalDonate:not([hidden]) { overflow: hidden; overscroll-behavior: contain; }
+#modalDonate .don-card {
+  position: relative; display: flex; flex-direction: column;
+  width: min(776px,100%); max-height: 100%; min-width: 0;
+  padding: 0; border-radius: 24px; overflow: hidden;
+  border: 1px solid var(--don-border);
+  background: var(--don-panel);
+  box-shadow: inset 0 1px rgb(255 255 255/.08),0 28px 80px -24px #000b;
+}
+#modalDonate .don-head {
+  flex: none; position: relative; min-width: 0;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px; margin: 0; padding: 19px 21px;
+  border-bottom: 1px solid var(--don-border);
+  background: radial-gradient(ellipse at 86% 0%,rgb(var(--accent2-rgb)/.10),transparent 60%),
+    linear-gradient(125deg,rgb(var(--accent-rgb)/.065),transparent 62%),rgb(var(--bg-rgb)/.30);
+}
+#modalDonate .don-heading {
+  min-width: 0; display: flex; align-items: center; gap: 13px;
+}
+#modalDonate .don-logo {
+  flex: none; width: 52px; height: 52px; display: grid; place-items: center;
+  border-radius: 14px; border: 1px solid rgb(var(--accent-rgb)/.24);
+  background: rgb(var(--bg-rgb)/.46);
+  box-shadow: 0 8px 18px -8px rgb(var(--accent-rgb)/.20);
+}
+#modalDonate .don-logo img { display: block; width: 40px; height: 40px; border-radius: 9px; }
+#modalDonate .don-heading-copy { min-width: 0; }
+#modalDonate .don-kicker {
+  display:block; font-size: 10px; font-weight: 720; line-height: 1.3;
+  color: var(--don-muted); letter-spacing: .10em; margin-bottom: 4px;
+}
+#modalDonate .modal-title {
+  color: var(--text); font-size: clamp(20px,3vw,26px); font-weight: 790;
+  line-height: 1.12; letter-spacing: -.037em; margin: 0;
+}
+#modalDonate .don-heading-copy p {
+  margin: 6px 0 0; color: var(--don-muted); font-size: 12px; line-height: 1.35;
+}
+#modalDonate #btnCloseDonate {
+  flex: 0 0 39px; width: 39px; height: 39px; display:grid;place-items:center;
+  border: 1px solid var(--don-border); border-radius: 12px;
+  background: rgb(var(--bg-rgb)/.45); color: var(--text);
+}
+#modalDonate #btnCloseDonate .ic { width: 17px; height: 17px; }
+#modalDonate #btnCloseDonate:hover { border-color: rgb(var(--accent-rgb)/.42); background: var(--s2); }
+#modalDonate .don-grid {
+  flex: 1; min-height: 0; min-width: 0; display:grid;
+  grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr); align-content: start; align-items: stretch;
+  gap: 12px; padding: 16px 21px 21px;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: rgb(var(--ink-rgb)/.22) transparent;
+}
+#modalDonate .don-method {
+  display: flex; flex-direction: column; min-width: 0; align-items: stretch; gap: 13px;
+  border: 1px solid var(--don-border); border-radius: 18px; padding: 15px;
+  background: linear-gradient(145deg,rgb(var(--ink-rgb)/.035),transparent 75%),var(--don-well);
+  box-shadow: inset 0 1px rgb(255 255 255/.07);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+#modalDonate .don-method-kicker {
+  display: flex; align-items:center; gap: 7px; color: var(--don-muted);
+  font-size: 11px; font-weight: 680; line-height: 1.2;
+}
+#modalDonate .don-method-kicker > span {
+  display: grid; place-items: center; min-width: 25px; height: 23px; flex: none;
+  padding-inline: 5px; background: var(--don-tint); color: var(--text);
+  border: 1px solid rgb(var(--accent-rgb)/.18); border-radius: 8px;
+  font-size: 11px; font-variant-numeric: tabular-nums;
+}
+#modalDonate .don-block-head { min-width: 0; display: flex; align-items: center; gap: 10px; }
+#modalDonate .don-block-head > div:last-child { min-width: 0; }
+#modalDonate .don-block-head h3 {
+  margin: 0; color: var(--text); font-size: 16px; font-weight: 760; letter-spacing: -.018em;
+  line-height: 1.25; overflow-wrap: anywhere;
+}
+#modalDonate .don-block-head small {
+  margin-top: 5px; font-size: 12px; line-height: 1.35; color: var(--don-muted);
+}
+#modalDonate .don-ico {
+  flex: none; width: 43px; height: 43px; display:grid;place-items:center;
+  border-radius: 12px; color: var(--text); background: var(--don-tint);
+  border: 1px solid rgb(var(--accent-rgb)/.25); box-shadow: none;
+}
+#modalDonate .don-ico svg { width: 24px; height: 24px; }
+#modalDonate .don-da-surface {
+  flex: 1; min-height: 112px; display: flex; flex-direction: column;
+  align-items: flex-start; justify-content: center; gap: 10px;
+  border: 1px solid rgb(var(--accent-rgb)/.13); border-radius: 14px; padding: 13px;
+  background: radial-gradient(ellipse at 18% 0%,rgb(var(--accent-rgb)/.09),transparent 68%),rgb(var(--bg-rgb)/.30);
+}
+#modalDonate .don-da-mark {
+  display: grid; place-items: center; width: 35px; height: 35px; border-radius: 11px;
+  border: 1px solid rgb(var(--accent-rgb)/.20); background: var(--don-tint); color: var(--text);
+}
+#modalDonate .don-da-mark .ic { width: 18px; height: 18px; }
+#modalDonate .don-da-surface > span:last-child {
+  color: var(--don-muted); font-size: 13px; font-weight: 560; line-height: 1.4;
+}
+#modalDonate .don-qr-row {
+  display: grid; grid-template-columns: minmax(0,142px) minmax(0,1fr);
+  align-items: center; gap: 13px; min-width: 0;
+}
+#modalDonate #sbpQrBox {
+  box-sizing: border-box; display:grid; place-items:center;
+  width: 100%; height: auto; aspect-ratio: 1; min-width: 0;
+  padding: 10px; border: 1px solid #e5e5e5; border-radius: 13px;
+  color: #080808; background: #fff;
+  box-shadow: 0 8px 20px -10px rgb(0 0 0/.48);
+}
+#modalDonate #sbpQrBox svg { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; }
+#modalDonate #sbpQrBox:empty::before { content: "QR-код появится здесь"; text-align:center; font-size: 11px; line-height: 1.3; color: #5d5d5d; }
+#modalDonate .don-qr-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#modalDonate .don-qr-status {
+  display: block; font-size: 13px; font-weight: 720; color: var(--text); line-height: 1.3;
+}
+#modalDonate .don-qr-side p { margin: 0; font-size: 12px; color: var(--don-muted); line-height: 1.45; }
+#modalDonate .don-actions {
+  flex: none; margin-top: auto; display:grid; grid-template-columns: minmax(0,1fr); gap: 7px;
+}
+#modalDonate .don-actions .btn {
+  min-width: 0; height: auto; min-height: 42px; display:flex; align-items:center; justify-content:center;
+  gap: 7px; padding: 9px; border: 1px solid var(--don-border);
+  border-radius: 12px; box-shadow: none;
+  font-size: 13px; font-weight: 660; line-height: 1.25; white-space: normal; text-align:center;
+}
+#modalDonate .don-actions .btn .ic { flex: none; width: 16px; height: 16px; }
+#modalDonate .don-actions .btn:not(.primary) { background: rgb(var(--bg2-rgb)/.52); color: var(--text); }
+#modalDonate .don-actions .btn:not(.primary):hover { background: var(--s2); border-color: rgb(var(--accent-rgb)/.38); }
+#modalDonate .don-actions .btn.primary {
+  background: linear-gradient(125deg,var(--accent),var(--accent-2)); border-color: rgb(var(--accent-rgb)/.42);
+  color: var(--on-accent); font-weight: 750;
+}
+#modalDonate .don-actions .btn.primary:hover { filter: brightness(1.07); }
+#modalDonate :is(.don-actions .btn,#btnCloseDonate):focus-visible {
+  outline: 2px solid var(--accent); outline-offset: -2px;
+}
+@media (max-width: 700px) {
+  #modalDonate { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  #modalDonate .don-card { width: min(460px,100%); border-radius: 21px; }
+  #modalDonate .don-head { padding: 13px 15px; }
+  #modalDonate .don-logo { width: 43px; height: 43px; border-radius: 11px; }
+  #modalDonate .don-logo img { width: 33px; height: 33px; }
+  #modalDonate .don-heading { gap: 10px; }
+  #modalDonate .don-grid { grid-template-columns: minmax(0,1fr); gap: 10px; padding: 12px 14px 14px; }
+  #modalDonate .don-method { gap: 10px; padding: 12px; border-radius: 15px; }
+  #modalDonate .don-method-kicker { font-size: 10px; }
+  #modalDonate .don-ico { width: 36px; height: 36px; }
+  #modalDonate .don-ico svg { width: 21px; height: 21px; }
+  #modalDonate .don-block-head h3 { font-size: 15px; }
+  #modalDonate .don-block-head small { margin-top: 3px; font-size: 11px; }
+  #modalDonate .don-da-surface { display: none; }
+  #modalDonate .don-qr-row { grid-template-columns: minmax(0,125px) minmax(0,1fr); gap: 10px; }
+  #modalDonate .don-qr-status { font-size: 12px; }
+  #modalDonate .don-qr-side p { font-size: 11.5px; }
+  #modalDonate .don-actions { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+  #modalDonate .don-actions .btn { font-size: 12px; min-height: 44px; padding: 7px 5px; gap: 5px; }
+  #modalDonate .don-actions .btn .ic { width: 14px; height: 14px; }
+}
+@media (max-width: 355px) {
+  #modalDonate .don-card { border-radius: 18px; }
+  #modalDonate .don-head { padding: 11px; gap: 7px; }
+  #modalDonate .don-logo { width: 35px; height: 35px; border-radius: 9px; }
+  #modalDonate .don-logo img { width: 27px; height: 27px; }
+  #modalDonate .don-heading { gap: 8px; }
+  #modalDonate .don-kicker { font-size: 9px; letter-spacing: .05em; }
+  #modalDonate .modal-title { font-size: 19px; }
+  #modalDonate .don-heading-copy p { font-size: 11px; }
+  #modalDonate #btnCloseDonate { flex-basis: 34px; width: 34px; height: 34px; }
+  #modalDonate .don-grid { padding: 10px; gap: 8px; }
+  #modalDonate .don-method { padding: 10px; gap: 8px; }
+  #modalDonate .don-qr-row { grid-template-columns: minmax(0,110px) minmax(0,1fr); gap: 9px; }
+  #modalDonate #sbpQrBox { padding: 8px; }
+  #modalDonate .don-qr-side p { line-height: 1.35; }
+  #modalDonate .don-actions .btn { font-size: 11px; line-height: 1.25; }
+}
+@media (max-height: 480px) {
+  #modalDonate .don-head { padding-block: 9px; }
+  #modalDonate .don-heading-copy p { margin-top: 4px; }
+  #modalDonate .don-grid { padding-block: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #modalDonate .don-actions .btn, #modalDonate #btnCloseDonate { transition: none; }
+}
