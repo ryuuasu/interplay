@@ -13,6 +13,12 @@ function make({invoke,alternativeStream=()=>Promise.resolve(''),S={token:1,queue
  const api=runInNewContext(resolver+'\n'+failure+'\n'+prewarm+'\n({prepareStream,prepareStrictStream,resolveForPlayback,manualResolveKey,cachedResolved,rememberResolved,advanceFailedTrack,warmNextNativeMp3,takeWarmMp3})',ctx);
  return {api,ctx};
 }
+test('imported rows skip metadata duplicates and unknown lengths before reusing a recording',()=>{
+ const row={...track,source:'vk',stream_url:''};
+ const S={search:[row,{...track,duration:0,stream_url:'wrong'},track],wave:[],daily:[]};
+ const {ctx}=make({S,keyOf:t=>t.author+'|'+t.title,playableVersion:t=>t.stream_url?t:null});
+ assert.equal(runInNewContext('playbackVersion(S.search[0])',ctx).stream_url,track.stream_url);
+});
 test('completed warm resolution is reused only for exact identity and duration',async()=>{
  const calls=[];const {api}=make({invoke:(n,args)=>{calls.push(args);return Promise.resolve('https://fixture/'+calls.length)}});
  assert.equal(await api.prepareStream(track),'https://fixture/1');

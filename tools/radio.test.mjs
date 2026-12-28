@@ -238,6 +238,28 @@ test('explicit refresh retries failed strict probes after cooldown without broad
   assert.ok(S.wave.length>0);
   assert.ok(calls.every(([name])=>name==='recommend_catalog'||name==='resolve_recommendation'));
 });
+test('refresh reaches untested recordings beyond a failed first page',async()=>{
+  let time=Date.now();
+  const {S,generateWave}=station({clock:()=>time,search:async a=>batch(a),
+    resolve:async t=>t.title==='Track 12'?{...t,...approved}:null});
+  await generateWave(false);
+  assert.equal(S.wave.length,0);
+  time+=6001;
+  await generateWave(true);
+  assert.deepEqual(Array.from(S.wave,t=>t.title),['Track 12']);
+});
+test('single artist can start while its first recording is still being checked',async()=>{
+  let release;
+  const slow=new Promise(r=>release=r);
+  const {S,generateWave}=station({search:async a=>batch(a),resolve:async t=>
+    t.title==='Track 0'?slow:{...t,...approved}});
+  const work=generateWave(false);
+  await new Promise(setImmediate);
+  const started=S.wave.length>0;
+  release(null);
+  await work;
+  assert.ok(started);
+});
 test('hung IPC is bounded and returns an honest empty station, with no arbitrary fallback',async()=>{
   const timers={setTimeout:(fn,ms)=>setTimeout(fn,Math.min(ms,20)),clearTimeout};
   const {S,generateWave,calls}=station({timers,search:()=>new Promise(()=>{})});

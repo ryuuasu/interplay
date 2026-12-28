@@ -70,5 +70,5 @@
   #searchSources .search-source {min-height:44px}
 }
 @media (prefers-reduced-motion:reduce) {
-  #searchSources .search-source,.search-all-fallback {transition:none}
+  html:not(.force-app-motion) #searchSources .search-source,html:not(.force-app-motion) .search-all-fallback {transition:none}
 }

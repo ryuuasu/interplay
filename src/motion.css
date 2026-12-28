@@ -65,7 +65,7 @@
 
   /* Fullscreen feedback uses transforms on the icon/control, not geometry or
      interpolated shadows on top of a continuously updating visualizer. */
-  body:not(.eco-mode) .workspace > .player.mob-expanded.dock-expanded :is(.transport button,.player-action-bar button,.full-next-card button,.mob-collapse-btn) {
+  body:not(.eco-mode) .workspace > .player.mob-expanded.dock-expanded :is(.transport button,.player-action-bar button,.mob-collapse-btn) {
     transition:transform 180ms var(--motion-out),background-color var(--motion-feedback),color var(--motion-feedback),opacity var(--motion-feedback);
   }
   body:not(.eco-mode) .workspace > .player.mob-expanded.dock-expanded .player-action-bar button .ic {
@@ -153,11 +153,37 @@ body.eco-mode .splash-bar i { width: 100%; }
 @property --blob-b { syntax: '<number>+'; inherits: true; initial-value: 139 92 246; }
 @property --blob-c { syntax: '<number>+'; inherits: true; initial-value: 34 211 238; }
 @property --on-accent { syntax: '<color>'; inherits: true; initial-value: #07101f; }
-@media (prefers-reduced-motion: no-preference) {
+@media all {
   :root.theme-crossfade:not(.motion-off) {
     transition-property: --surface-bg, --surface-bg2, --bg-rgb, --bg2-rgb, --ink-rgb,
       --accent-rgb, --accent2-rgb, --blob-a, --blob-b, --blob-c, --on-accent;
     transition-duration: 360ms;
     transition-timing-function: cubic-bezier(.27, .61, .35, 1);
   }
+}
+
+/* Every regular action gets a quick shared response, without layout animation.
+   Mobile/low-power screens avoid interpolating expensive shadows and filters. */
+body:not(.eco-mode) :is(.setting-segments button,.font-option,.theme-fold-summary,
+  .search-source,.discovery-album,.playlist-add,.wave-row button,.radio-chips button,
+  .studio-choice-trigger,.studio-choice-menu [role=option],.setup-actions button,
+  #settingsTabs button,#settingsTools button,.player-view-controls button,.wave-hero-actions button) {
+  transition:scale var(--motion-feedback) var(--motion-out),opacity var(--motion-feedback),
+    background-color var(--motion-feedback),border-color var(--motion-feedback),color var(--motion-feedback);
+}
+body:not(.eco-mode) :is(button:not(:disabled),[role=button],summary):active {
+  scale:.975;
+}
+html.render-lite body:not(.eco-mode) :is(.side-btn,.track-item,.pl-card,.theme-card,.font-option,
+  .menu-item,.mini-btn,.chip,.search-source,.tool,.ctrl,.btn,.studio-choice-trigger) {
+  transition-property:scale,transform,opacity,color,background-color,border-color;
+}
+html.render-lite body:not(.eco-mode) :is(.track-actions,.player-action-bar,.studio-bar) button .ic {
+  transition-property:scale,color,opacity;
+}
+html.motion-off body :is(button,[role=button],summary):active {scale:none}
+
+body:not(.eco-mode) :where(button,summary,[role=button]) {
+  transition:scale var(--motion-feedback) var(--motion-out),color var(--motion-feedback),
+    background-color var(--motion-feedback),border-color var(--motion-feedback),opacity var(--motion-feedback);
 }

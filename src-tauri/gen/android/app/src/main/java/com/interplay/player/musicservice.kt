@@ -47,7 +47,6 @@ class MusicService : Service() {
     private var position = 0L
     private var speed = 1f
     private var updatedAt = 0L
-    private val stopIdle = Runnable { if (!playing) stopSelf() }
 
     override fun onCreate() {
         super.onCreate()
@@ -104,13 +103,13 @@ class MusicService : Service() {
                 }
                 updateSession()
                 startForeground(NOTIF_ID, notification())
-                main.removeCallbacks(stopIdle)
                 if (playing) {
                     // Renewed by playback progress, never hold indefinitely after a stalled WebView.
                     cpu.acquire(120_000L)
                 } else {
+                    // A paused session remains controllable until Stop or task removal.
+                    // Waiting for the user does not require keeping the CPU awake.
                     if (cpu.isHeld) cpu.release()
-                    main.postDelayed(stopIdle, 180_000L)
                 }
             }
             else -> stopSelf()
@@ -184,7 +183,7 @@ class MusicService : Service() {
             .setContentTitle(title).setContentText(artist).setLargeIcon(bitmap)
             .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
             .setContentIntent(openApp).setOnlyAlertOnce(true).setSilent(true).setShowWhen(false)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setOngoing(playing)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setOngoing(true)
             .addAction(R.drawable.ic_unlike, "Убрать из лайкнутых", action("unlike"))
             .addAction(android.R.drawable.ic_media_previous, "Назад", action("prev"))
             .addAction(icon, if (playing) "Пауза" else "Играть", action("toggle"))

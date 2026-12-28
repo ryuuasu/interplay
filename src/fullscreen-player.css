@@ -3,8 +3,8 @@ html .workspace > .player.mob-expanded.dock-expanded {
   --full-pad: clamp(20px, 4vw, 82px);
   display: grid !important;
   grid-template-columns: minmax(0,.94fr) minmax(0,1.06fr);
-  grid-template-areas: "cover ." "cover now" "cover seek" "cover transport" "cover actions" "cover next" "cover .";
-  grid-template-rows: minmax(0,1fr) auto auto auto auto minmax(54px,auto) minmax(0,1fr);
+  grid-template-areas: "cover ." "cover now" "cover seek" "cover transport" "cover actions" "cover .";
+  grid-template-rows: minmax(0,1fr) auto auto auto auto minmax(0,1fr);
   align-items: center; justify-items: center;
   gap: clamp(8px,1.5vh,20px) clamp(20px,5vw,96px);
   position: fixed !important; inset: 44px 0 0 !important;
@@ -31,7 +31,7 @@ html .workspace > .player.mob-expanded.dock-expanded .mob-collapse-btn {
 }
 html .workspace > .player.mob-expanded.dock-expanded .mob-collapse-btn::before{display:none!important}
 html .workspace > .player.mob-expanded.dock-expanded .mob-collapse-btn .ic{display:block!important;transform:rotate(-90deg);width:18px;height:18px}
-html .workspace > .player.mob-expanded.dock-expanded > :is(.stage,.now,.seek,.transport,.player-action-bar,.full-next-card){position:relative;z-index:2}
+html .workspace > .player.mob-expanded.dock-expanded > :is(.stage,.now,.seek,.transport,.player-action-bar){position:relative;z-index:2}
 html .workspace > .player.mob-expanded.dock-expanded .mob-drag-pill{display:none!important}
 html .workspace > .player.mob-expanded.dock-expanded .stage {
   grid-area:cover; position:relative; width:min(100%,590px)!important;
@@ -106,49 +106,14 @@ html .workspace > .player.mob-expanded.dock-expanded .player-action-bar #btnMore
 html .workspace > .player.mob-expanded.dock-expanded .player-action-bar :is(#btnDownload,#btnSleep,#ipxPlayerDownload){display:none!important}
 html .workspace > .player.mob-expanded.dock-expanded .player-action-bar button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 
-html .workspace > .player.mob-expanded.dock-expanded .full-next-card{
-  grid-area:next; align-self:start; justify-self:center; width:min(100%,520px);
-  min-width:0; display:grid; grid-template-columns:minmax(0,auto) minmax(0,1fr);
-  gap:4px; padding:3px 6px; border:0;
-  background:rgb(var(--ink-rgb) / .055); border-radius:15px; box-sizing:border-box;
-  backdrop-filter:blur(12px);
-}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-card[hidden],
-html .workspace > .player.mob-expanded.dock-expanded #fullNextBody[hidden],
-html .workspace > .player.mob-expanded.dock-expanded #fullNextCover[hidden]{display:none!important}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-card:has(#fullNextBody[hidden]){
-  width:max-content;max-width:100%;grid-template-columns:1fr;
-}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-card button{
-  display:flex; align-items:center; justify-content:space-between;
-  min-height:44px; min-width:0; padding:3px 6px; gap:8px;
-  text-align:left; color:inherit; border:0; border-radius:11px; background:transparent;
-}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-card button:hover{background:rgba(127,127,127,.14)}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-toggle{font-size:12px;white-space:nowrap;color:var(--muted)!important}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-toggle .ic{width:12px;height:12px;transform:rotate(-90deg);transition:transform .2s ease}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-toggle[aria-expanded="false"] .ic{transform:rotate(180deg)}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-body{background:transparent!important}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-art{
-  flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;
-  overflow:hidden;position:relative;background:rgba(127,127,127,.17);border-radius:8px;
-}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-info{flex:1;min-width:0;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-info :is(strong,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-info strong{font-size:12px;font-weight:650;flex:1}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-info small{font-size:12px;color:var(--muted);max-width:45%}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-info small:empty{display:none}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-info small:not(:empty) + strong::before{content:'— ';color:var(--muted);font-weight:400}
-html .workspace > .player.mob-expanded.dock-expanded .full-next-body > .ic{width:15px;height:15px;flex:none}
 html:is(.is-ios,.is-android) .workspace > .player.mob-expanded.dock-expanded .player-action-bar :is(#btnVol,#vol,.volume,.volume-wrap){display:none!important}
 @media (max-width:820px) and (orientation:portrait){
   html .workspace > .player.mob-expanded.dock-expanded{
     --full-pad:14px;
     inset:0!important;
     grid-template-columns:minmax(0,1fr);
-    grid-template-areas:"cover" "now" "seek" "transport" "actions" "next";
-    grid-template-rows:minmax(96px,1fr) auto auto auto auto minmax(54px,auto);
+    grid-template-areas:"cover" "now" "seek" "transport" "actions";
+    grid-template-rows:minmax(96px,1fr) auto auto auto auto;
     gap:6px; padding:calc(58px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))!important;
   }
   html .workspace > .player.mob-expanded.dock-expanded .mob-collapse-btn{top:calc(8px + env(safe-area-inset-top,0px))!important}
@@ -156,14 +121,12 @@ html:is(.is-ios,.is-android) .workspace > .player.mob-expanded.dock-expanded .pl
   html .workspace > .player.mob-expanded.dock-expanded .now-title{font-size:clamp(19px,5.3vw,30px)}
   html .workspace > .player.mob-expanded.dock-expanded .transport{gap:clamp(5px,3vw,16px)}
   html .workspace > .player.mob-expanded.dock-expanded .player-action-bar{padding:2px 3px!important;gap:1px}
-  html .workspace > .player.mob-expanded.dock-expanded .full-next-card{border-radius:15px}
-  html .workspace > .player.mob-expanded.dock-expanded .full-next-card button{padding:3px 6px;gap:5px}
 }
 @media (orientation:landscape) and (max-height:540px){
   html .workspace > .player.mob-expanded.dock-expanded{
     --full-pad:16px; 
     grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
-    grid-template-rows:minmax(0,1fr) auto auto auto auto minmax(54px,auto) minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) auto auto auto auto minmax(0,1fr);
     gap:4px 18px; padding:42px var(--full-pad) 10px!important;
   }
   html .workspace > .player.mob-expanded.dock-expanded .mob-collapse-btn{width:44px!important;height:44px!important;top:2px!important}
@@ -177,16 +140,14 @@ html:is(.is-ios,.is-android) .workspace > .player.mob-expanded.dock-expanded .pl
 @media (max-width:350px) and (orientation:portrait){
   html .workspace > .player.mob-expanded.dock-expanded{padding-inline:7px!important;gap:4px}
   html .workspace > .player.mob-expanded.dock-expanded .transport{gap:4px}
-  html .workspace > .player.mob-expanded.dock-expanded .full-next-card{grid-template-columns:minmax(0,auto) minmax(0,1fr)}
-  html .workspace > .player.mob-expanded.dock-expanded .full-next-toggle .ic{display:none}
 }
 
 /* Compact expanded players need a real, unobstructed canvas between the artwork
    and the controls. Wide desktop keeps its original continuous background. */
 @media (max-width:820px) and (orientation:portrait) {
   html:not(.player-visualizer-off) .workspace.interplay-global-dock > .player.mob-expanded.dock-expanded:not(.inline-karaoke,.lyrics-only) {
-    grid-template-areas:"cover" "visual" "now" "seek" "transport" "actions" "next";
-    grid-template-rows:minmax(76px,1fr) clamp(96px,21dvh,194px) auto auto auto auto minmax(0,auto);
+    grid-template-areas:"cover" "visual" "now" "seek" "transport" "actions";
+    grid-template-rows:minmax(76px,1fr) clamp(96px,21dvh,194px) auto auto auto auto;
   }
   /* The rotating square bounding box must not enlarge the scroll area of the round disc. */
   html .workspace > .player.mob-expanded.dock-expanded > .stage .vinyl {
@@ -253,12 +214,7 @@ html .workspace > .player.mob-expanded.dock-expanded .mob-collapse-btn {
   background:linear-gradient(145deg,rgb(var(--ink-rgb)/.065),transparent),rgb(var(--bg2-rgb)/.92)!important;
   backdrop-filter:none; -webkit-backdrop-filter:none;
 }
-html .workspace > .player.mob-expanded.dock-expanded .full-next-card {
-  background:linear-gradient(145deg,rgb(var(--ink-rgb)/.065),transparent),rgb(var(--bg2-rgb)/.84);
-  box-shadow:inset 0 0 0 1px rgb(var(--ink-rgb)/.075);
-  backdrop-filter:none; -webkit-backdrop-filter:none;
-}
-html:is([data-theme="frosted-alabaster"],[data-theme="light"]) .workspace > .player.mob-expanded.dock-expanded :is(.player-action-bar,.mob-collapse-btn,.full-next-card) {
+html:is([data-theme="frosted-alabaster"],[data-theme="light"]) .workspace > .player.mob-expanded.dock-expanded :is(.player-action-bar,.mob-collapse-btn) {
   background:linear-gradient(145deg,#fff 0%,rgb(255 255 255/.87) 100%)!important;
   box-shadow:inset 0 1px 0 #fff,0 6px 22px rgb(17 19 24/.07);
 }
@@ -489,4 +445,52 @@ html.render-lite .workspace > .player.mob-expanded.dock-expanded.inline-karaoke:
 #fullLyricsSlot .lyrics::-webkit-scrollbar-thumb {
   border-radius: 999px;
   background: color-mix(in srgb,var(--text) 20%,transparent);
+}
+
+/* One live sheet follows the finger. Karaoke retains native lyric scrolling. */
+html .workspace > .player.gesture-sheet.mob-expanded.dock-expanded:not(.inline-karaoke) {
+  touch-action: none;
+  overflow-y: hidden!important;
+}
+html .workspace > .player.gesture-sheet.mob-expanded.dock-expanded.inline-karaoke > :is(.stage,.now,.viz) {
+  touch-action: none;
+}
+html .workspace > .player.gesture-sheet.mob-expanded.dock-expanded .mob-collapse-btn {
+  display:none!important;
+}
+html .workspace > .player.mob-expanded.dock-expanded.sheet-moving {
+  will-change:transform;
+  transition:none!important;
+}
+html .workspace > .player.mob-expanded.dock-expanded.sheet-closing,
+html .workspace > .player.mob-expanded.dock-expanded.sheet-closing * {
+  pointer-events:none!important;
+}
+html .workspace > .player.mob-expanded.dock-expanded.sheet-moving :is(.disc,.vinyl,.sleeve) {
+  animation-play-state:paused!important;
+}
+
+/* No arrow reserve on mobile; respect both Tauri's Android insets and iOS
+   safe areas so the lower controls never sit under the home indicator. */
+html .workspace > .player.gesture-sheet.mob-expanded.dock-expanded {
+  inset:0!important;
+  padding-top:calc(18px + var(--inset-top))!important;
+  padding-bottom:calc(12px + var(--inset-bottom))!important;
+  padding-left:max(var(--full-pad),var(--inset-left))!important;
+  padding-right:max(var(--full-pad),var(--inset-right))!important;
+}
+@media (max-width:820px) and (orientation:portrait) and (max-height:650px) {
+  html .workspace > .player.gesture-sheet.mob-expanded.dock-expanded:not(.inline-karaoke) {
+    grid-template-rows:minmax(56px,1fr) auto auto auto auto;
+    gap:4px;
+  }
+  html:not(.player-visualizer-off) .workspace.interplay-global-dock > .player.gesture-sheet.mob-expanded.dock-expanded:not(.inline-karaoke,.lyrics-only) {
+    grid-template-rows:minmax(56px,1fr) clamp(60px,17dvh,108px) auto auto auto auto;
+  }
+}
+@media (orientation:landscape) and (max-height:540px) {
+  html .workspace > .player.gesture-sheet.mob-expanded.dock-expanded {
+    padding-top:calc(8px + var(--inset-top))!important;
+    padding-bottom:calc(8px + var(--inset-bottom))!important;
+  }
 }

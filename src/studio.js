@@ -216,6 +216,7 @@
   function selectTab(key) {
     const tab = tabs.find(item => item.dataset.settings === key);
     if (!tab) return;
+    const changed = activeTab !== key;
     activeTab = key;
     for (const item of tabs) {
       item.tabIndex = item === tab ? 0 : -1;
@@ -227,6 +228,10 @@
     for (const card of settingsPage.querySelectorAll('[data-page]')) card.hidden = card.dataset.page !== key;
     settingsPage.scrollTop = 0;
     open(key);
+    if (changed && S.nav === 'settings') animateUI(settingsPage,[
+      {opacity:.18,translate:'18px 10px',scale:.988},
+      {opacity:.86,translate:'0px 2px',scale:1,offset:.62},
+      {opacity:1,translate:'0px 0px',scale:1}],500,0,'cubic-bezier(.24,.62,.22,1)');
     settingsPage.dispatchEvent(new CustomEvent('settings-page', {detail:key}));
   }
   tabs.forEach((tab, index) => {
@@ -393,7 +398,7 @@
         fold.inert = !open;
         if (!motionEnabled() || !fold.animate) return;
         const target = open ? fold.firstElementChild.scrollHeight : 0;
-        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const reduced = !motionEnabled();
         const duration = reduced ? 320 : open ? 480 : 380;
         fold.animate([
           {height:height+'px', opacity, visibility:'visible'},
@@ -1165,6 +1170,7 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'discovery-album';
+        b.dataset.albumTitle = title;
         b.innerHTML = icon('disc') + '<span></span>' + icon('chev');
         b.querySelector('span').textContent = title;
         b.onclick = () => search(state.artistName + ' ' + title);
@@ -1247,7 +1253,7 @@
   async function artist(t, similar, anchor = discovery?.anchor, name = t?.author) {
     if (!t || (!t.author && !similar) || (!t.title && !t.author)) return;
     if (S.lyricsOpen) toggleLyrics(false);
-    document.querySelector('.player.mob-expanded:not(.mob-exit) .mob-collapse-btn')?.click();
+    document.dispatchEvent(new Event('interplay-close-player'));
     if (panel.open) panel.close();
     if (!discovery) pushBackLayer('discovery');
     const state = discovery = { track:t, similar, anchor, artistName:name, items:[] };
@@ -1334,6 +1340,25 @@
       if (!discovery || discovery.similar === similar) return;
       if (similar) artist(discovery.track, true, discovery.anchor);
       else selectDiscoveryArtist(discovery.track, b, discovery.anchor);
+    };
+  });
+  bindListTap($('discoveryAlbumList'), target => {
+    const album = target.closest('.discovery-album');
+    const state = discovery;
+    if (!album || !state) return null;
+    const query = state.artistName + ' ' + album.dataset.albumTitle;
+    return () => { if (state === discovery) search(query); };
+  });
+  bindListTap(discoverList, target => {
+    const row = target.closest('.track-item'), state = discovery;
+    if (!row || !state || target.closest('[data-act]')) return null;
+    const track = state.items[Number(row.dataset.idx)];
+    if (!track) return null;
+    return () => {
+      if (state !== discovery) return;
+      let index = state.items.indexOf(track);
+      if (index < 0) index = state.items.findIndex(t => keyOf(t) === keyOf(track) && t.duration === track.duration);
+      if (index >= 0) selectTrack(state.items, index, state.similar);
     };
   });
   discoverList.addEventListener('click', event => {
@@ -1692,14 +1717,33 @@
       reader.readAsDataURL(blob);
     });
   }
+  function portableCover(value) {
+    if (typeof value !== 'string') return null;
+    if (/^data:image\/(?:jpeg|png|webp);base64,[\w+/=]+$/.test(value)) return value;
+    if (value.length > 4096) return null;
+    try {
+      const url = new URL(value);
+      if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
+      return /(^|\.)(sndcdn\.com|mzstatic\.com|scdn\.co|avatars(?:\.mds)?\.yandex\.(net|ru)|hitmotop\.com|statcore\.hitmcdn\.com|muzofond\.fm|mp3party\.net|userapi\.com|vkuseraudio\.net|vk-cdn\.net|audius\.co)$/i.test(url.hostname) ? url.href : null;
+    } catch { return null; }
+  }
+  function backupTrack(t) {
+    const cover = portableCover(t.cover);
+    return cover ? {...meta(t), cover} : meta(t);
+  }
+  function mergePlaylistTracks(incoming, existing = []) {
+    const tracks = unique([...incoming, ...existing.map(t => ({...t}))]);
+    fillPlaylistCovers(tracks, [incoming, existing]);
+    return tracks;
+  }
   function backup(pl) {
     const data = {
       format: 'interplay-1',
-      liked: pl ? [] : S.liked.map(meta),
+      liked: pl ? [] : S.liked.map(backupTrack),
       playlists: (pl ? [pl] : S.playlists).map((p) => ({
         name: p.name,
-        cover: p.cover?.startsWith('data:image/jpeg;base64,') ? p.cover : null,
-        tracks: p.tracks.map(meta),
+        cover: portableCover(p.cover),
+        tracks: p.tracks.map(backupTrack),
       })),
     };
     const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
@@ -1718,6 +1762,7 @@
         title: t.title.slice(0, 512),
         author: t.author.slice(0, 512),
         duration: Math.max(0, Math.round(Number(t.duration) || 0)),
+        cover: portableCover(t.cover),
       };
       if (
         t.localId &&
@@ -1728,23 +1773,23 @@
       return track;
     }
     const lists = S.playlists.map((p) => ({ ...p })),
-      likes = unique([...data.liked.map(clean), ...S.liked]);
+      likes = mergePlaylistTracks(data.liked.map(clean), S.liked);
     for (const p of data.playlists) {
       if (typeof p.name !== 'string' || !p.name.trim() || !Array.isArray(p.tracks))
         throw Error('Некорректный список');
       const name = p.name.slice(0, 120),
         tracks = p.tracks.map(clean),
         old = lists.find((x) => x.name === name);
-      if (old) old.tracks = unique([...tracks, ...old.tracks]);
+      if (old) {
+        old.tracks = mergePlaylistTracks(tracks, old.tracks);
+        old.cover ||= portableCover(p.cover);
+      }
       else
         lists.push({
           id: Date.now() + '-' + lists.length,
           name,
-          tracks: unique(tracks),
-          cover:
-            typeof p.cover === 'string' && /^data:image\/jpeg;base64,[\w+/=]+$/.test(p.cover)
-              ? p.cover
-              : null,
+          tracks: mergePlaylistTracks(tracks),
+          cover: portableCover(p.cover),
         });
     }
     if (!store.setJson('glass-custom-playlists', lists)) throw Error('Недостаточно места');
@@ -1934,7 +1979,7 @@
     if (!b) return;
     if (b.id === 'btnSleep' && S.nav === 'settings') {
       if (S.lyricsOpen) toggleLyrics(false);
-      document.querySelector('.player.mob-expanded:not(.mob-exit) .mob-collapse-btn')?.click();
+      document.dispatchEvent(new Event('interplay-close-player'));
       selectTab('player');
       return;
     }

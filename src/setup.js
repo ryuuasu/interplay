@@ -124,7 +124,7 @@
     lastScrollFrame = 0;
   }
   function tickSetupScroll(now) {
-    if (!box.open || changing || closing || !motionAllowed() || eco() || reduceScrollMotion.matches) {
+    if (!box.open || changing || closing || !motionAllowed() || eco() || (reduceScrollMotion.matches && !root.classList.contains('force-app-motion'))) {
       stopSetupScroll();
       return;
     }
@@ -147,7 +147,7 @@
     const notch = deltaMode !== 0 || (Math.abs(deltaY) >= 80 &&
       [40, 100, 120].some(unit => Math.abs(deltaY) % unit === 0));
     if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.shiftKey ||
-        deltaX || !deltaY || !notch || changing || closing || eco() || reduceScrollMotion.matches ||
+        deltaX || !deltaY || !notch || changing || closing || eco() || (reduceScrollMotion.matches && !root.classList.contains('force-app-motion')) ||
         event.target.closest('input, textarea, select, [role="slider"], [contenteditable="true"]')) {
       stopSetupScroll();
       return;

@@ -1,0 +1,789 @@
+/* INTERPLAY Liquid Glass
+   Optical hierarchy: floating controls, readable content and restrained rims.
+   References: https://developer.apple.com/design/human-interface-guidelines/materials
+   https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter
+   Only desktop floating navigation and dock receive real displacement filters; all other surfaces
+   share the same layered material without nested live filters. */
+:root {
+  --lg-white: 255 255 255;
+  --lg-rim: rgb(255 255 255/.17);
+  --lg-rim-hot: rgb(255 255 255/.36);
+  --lg-rim-cool: rgb(var(--accent-rgb)/.25);
+  --lg-rim-dark: rgb(0 0 0/.20);
+  --lg-soft: rgb(255 255 255/.035);
+  --lg-flare: rgb(255 255 255/.10);
+  --lg-caustic: rgb(var(--accent-rgb)/.065);
+  --lg-shadow: rgb(0 0 0/.24);
+  --lg-panel-alpha: .43;
+  --lg-float-alpha: .39;
+  --lg-card-alpha: .30;
+  --lg-pop-alpha: .94;
+  --lg-field-alpha: .33;
+  --lg-tint:
+    radial-gradient(ellipse at 4% 0%, var(--lg-flare), transparent 49%),
+    radial-gradient(ellipse at 94% 116%, var(--lg-caustic), transparent 65%),
+    linear-gradient(155deg, rgb(var(--bg2-rgb)/var(--lg-alpha,.76)), color-mix(in srgb,rgb(var(--bg2-rgb)/var(--lg-alpha,.76)) 78%,rgb(var(--bg-rgb)/var(--lg-alpha,.76))));
+  --lg-depth: inset 0 1px 0 var(--lg-rim-hot),
+    inset 0 -1px 0 var(--lg-rim-dark), 0 9px 28px -17px var(--lg-shadow);
+  --lg-control: linear-gradient(164deg, var(--lg-flare) 0%, transparent 52%,
+    var(--lg-caustic) 100%), rgb(var(--bg2-rgb)/var(--lg-field-alpha));
+  --lg-control-depth: inset 0 1px 0 var(--lg-rim),inset 0 -1px var(--lg-rim-dark),
+    0 4px 12px -8px var(--lg-shadow);
+  --lg-selected: linear-gradient(150deg,rgb(var(--accent-rgb)/.20),rgb(var(--accent2-rgb)/.07) 58%,rgb(var(--bg2-rgb)/.16));
+  --lg-rail: linear-gradient(180deg,var(--lg-soft),transparent 65%),rgb(var(--bg-rgb)/.35);
+  --song-ink: var(--text);
+}
+/* Dark ink signals a light palette, including a user's custom palette. */
+:root:is([data-liquid-tone="light"], [data-theme="frosted-alabaster"], [data-theme="light"], [data-theme="soft-mocha"]) {
+  --lg-rim: rgb(var(--ink-rgb)/.16);
+  --lg-rim-hot: rgb(255 255 255/.51);
+  --lg-rim-cool: rgb(var(--accent-rgb)/.17);
+  --lg-rim-dark: rgb(var(--ink-rgb)/.13);
+  --lg-soft: rgb(255 255 255/.12);
+  --lg-flare: rgb(255 255 255/.17);
+  --lg-caustic: rgb(var(--accent-rgb)/.045);
+  --lg-shadow: rgb(var(--ink-rgb)/.15);
+  --lg-panel-alpha: .81;
+  --lg-float-alpha: .76;
+  --lg-card-alpha: .72;
+  --lg-pop-alpha: .96;
+  --lg-field-alpha: .74;
+}
+:root.custom-glass {
+  /* keep the original density/blur settings responsive; never make controls unreadable */
+  --lg-panel-alpha: clamp(.35, calc(.40 + var(--panel-alpha,.08) * .55), .94);
+  --lg-float-alpha: clamp(.30, calc(.34 + var(--panel-alpha,.08) * .68), .96);
+}
+:root.render-lite {
+  --lg-panel-alpha:.62;
+  --lg-float-alpha:.53;
+  --lg-card-alpha:.48;
+}
+:root.render-lite.custom-glass {
+  --lg-panel-alpha:clamp(.52,calc(.58 + var(--panel-alpha,.08) * .40),.96);
+  --lg-float-alpha:clamp(.45,calc(.49 + var(--panel-alpha,.08) * .53),.97);
+}
+/* Resolve the material on each surface rather than pre-resolving its local
+   density at :root. This keeps the glass sliders live. */
+html :is(.workspace > .content,#globalPlayerDock,#sidebar.sidebar,#playlistsGrid .pl-card,
+  #settingsPage > .card,.don-block,.menu,.modal-card,.toast,#studio,#releaseDialog,
+  #deviceTracksDialog,#initialSetup,.wave-pane,.studio-choice-menu,.wave-volume-popover,.player-action-bar) {
+  --lg-tint:radial-gradient(ellipse at 4% 0%,var(--lg-flare),transparent 49%),
+    radial-gradient(ellipse at 94% 116%,var(--lg-caustic),transparent 65%),
+    linear-gradient(155deg,rgb(var(--bg2-rgb)/var(--lg-alpha,.76)),color-mix(in srgb,rgb(var(--bg2-rgb)/var(--lg-alpha,.76)) 78%,rgb(var(--bg-rgb)/var(--lg-alpha,.76))));
+}
+/* Content is a calm supporting plane. No extra filter on every list row. */
+html body:not(.eco-mode) .workspace > .content {
+  --lg-alpha:var(--lg-panel-alpha);
+  background:var(--lg-tint);
+  border-color:var(--lg-rim); border-top-color:var(--lg-rim-hot);
+  box-shadow:inset 0 1px 0 var(--lg-rim),inset 0 -1px 0 var(--lg-rim-dark);
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html.custom-glass:not(.render-lite) body:not(.eco-mode) .workspace > .content {
+  backdrop-filter:blur(var(--panel-blur,26px)) saturate(1.1)!important;
+  -webkit-backdrop-filter:blur(var(--panel-blur,26px)) saturate(1.1)!important;
+}
+html body:not(.eco-mode) .workspace > .content::before {
+  left:9%;right:9%;background:linear-gradient(90deg,transparent,var(--lg-rim-hot),transparent);
+}
+/* The navigation rail and dock form the actual floating control layer. */
+html body:not(.eco-mode) #sidebar.sidebar,
+html body:not(.eco-mode) #globalPlayerDock {
+  --lg-alpha:var(--lg-float-alpha);
+  background:var(--lg-tint);
+  border-color:var(--lg-rim);border-top-color:var(--lg-rim-hot);
+  box-shadow:var(--lg-depth);
+  backdrop-filter:blur(16px) saturate(1.28);
+  -webkit-backdrop-filter:blur(16px) saturate(1.28);
+}
+html body:not(.eco-mode) #globalPlayerDock.dock-wave {
+  --lg-alpha:var(--lg-float-alpha);
+  background:radial-gradient(ellipse at 12% 0%,var(--lg-flare),transparent 55%),
+    radial-gradient(ellipse at 86% 100%,rgb(var(--accent-rgb)/.12),transparent 62%),
+    linear-gradient(150deg,rgb(var(--bg2-rgb)/var(--lg-alpha)),rgb(var(--bg-rgb)/var(--lg-alpha)));
+}
+html.custom-glass body:not(.eco-mode) #globalPlayerDock,
+html.custom-glass body:not(.eco-mode) #sidebar.sidebar {
+  backdrop-filter:blur(clamp(0px,var(--panel-blur,26px),24px)) saturate(1.24);
+  -webkit-backdrop-filter:blur(clamp(0px,var(--panel-blur,26px),24px)) saturate(1.24);
+}
+/* True refraction on two isolated floating surfaces, only if runtime enabled it and no expensive
+   rendering mode is active. The map is regenerated on resize, not per frame. */
+@supports (backdrop-filter:url("#ipx-liquid-refract")) {
+  html.is-windows:not(.render-lite,.motion-off,.is-background) body:not(.eco-mode)
+    #globalPlayerDock[data-liquid-refract] {
+    backdrop-filter:blur(4px) saturate(1.24) url("#ipx-liquid-refract");
+  }
+  html.is-windows.custom-glass:not(.render-lite,.motion-off,.is-background) body:not(.eco-mode)
+    #globalPlayerDock[data-liquid-refract] {
+    backdrop-filter:blur(clamp(0px,var(--panel-blur,26px),6px)) saturate(1.24) url("#ipx-liquid-refract");
+  }
+  html.is-windows:not(.render-lite,.motion-off,.is-background) body:not(.eco-mode)
+    #sidebar[data-liquid-refract] {
+    backdrop-filter:blur(2px) saturate(1.24) url("#ipx-liquid-nav-refract");
+  }
+  html.is-windows.custom-glass:not(.render-lite,.motion-off,.is-background) body:not(.eco-mode)
+    #sidebar[data-liquid-refract] {
+    backdrop-filter:blur(clamp(0px,var(--panel-blur,26px),6px)) saturate(1.24) url("#ipx-liquid-nav-refract");
+  }
+}
+html.render-lite body:not(.eco-mode) #sidebar.sidebar {backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.render-lite body:not(.eco-mode) #globalPlayerDock {
+  backdrop-filter:blur(8px) saturate(1.12)!important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.12)!important;
+}
+html.render-lite.custom-glass body:not(.eco-mode) #globalPlayerDock {
+  backdrop-filter:blur(clamp(0px,var(--panel-blur,8px),8px)) saturate(1.12)!important;
+  -webkit-backdrop-filter:blur(clamp(0px,var(--panel-blur,8px),8px)) saturate(1.12)!important;
+}
+/* Specular rim: a narrow transparent highlight, not another background copy. */
+html body:not(.eco-mode) :is(#globalPlayerDock,#sidebar.sidebar) {
+  position:relative;
+}
+html body:not(.eco-mode) :is(#globalPlayerDock,#sidebar.sidebar)::after {
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 1px 0 var(--lg-rim-hot),inset 1px 0 0 var(--lg-rim),inset -1px -1px 0 var(--lg-rim-dark);
+  background:none;
+}
+@supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)) {
+  html body:not(.eco-mode) :is(#globalPlayerDock,#sidebar.sidebar)::after {
+    padding:1px;
+    background:linear-gradient(120deg,var(--lg-rim-hot) 0%,transparent 35%,transparent 58%,var(--lg-rim-cool) 88%,var(--lg-rim) 100%);
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;
+    mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    mask-composite:exclude;
+    box-shadow:none;
+  }
+}
+@media (max-width:820px),(max-width:1100px) and (max-height:540px) and (pointer:coarse) {
+  html body:not(.eco-mode) #sidebar.sidebar {position:fixed; --lg-alpha:var(--lg-float-alpha)}
+}
+/* Active navigation, rounded control capsules and search surfaces. */
+html body:not(.eco-mode) #sidebar .side-btn.active {
+  background:var(--lg-selected)!important;border-color:var(--lg-rim-cool)!important;
+  box-shadow:inset 0 1px 0 var(--lg-rim),inset 0 -1px 0 var(--lg-rim-dark)!important;
+}
+html body:not(.eco-mode) #sidebar .side-btn.active > :is(.ic,.mobile-nav-icon) {
+  background:linear-gradient(165deg,rgb(255 255 255/.27),transparent 60%),var(--accent)!important;
+  box-shadow:inset 0 1px rgb(255 255 255/.4),0 4px 12px -7px rgb(var(--accent-rgb)/.65)!important;
+  color:var(--on-accent)!important;
+}
+html body:not(.eco-mode) :is(#searchBarBox,#playlistFilterBox,#settingsTabs,.radio-chips > [role=group]) {
+  background:var(--lg-rail);
+  border-color:var(--lg-rim);
+  box-shadow:inset 0 1px var(--lg-soft),inset 0 -1px var(--lg-rim-dark);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+html body:not(.eco-mode) :is(#searchBarBox,#playlistFilterBox):focus-within {
+  border-color:rgb(var(--accent-rgb)/.65);
+  box-shadow:0 0 0 2px rgb(var(--accent-rgb)/.12),inset 0 1px var(--lg-rim);
+}
+html body:not(.eco-mode) :is(.pill,.btn,.round-btn,.search-source,.discovery-album,.studio-choice-trigger,
+  .playlist-add,.wave-tools button,.wave-hero-actions button):not(.primary,.active,[aria-pressed=true],[aria-selected=true],:disabled) {
+  background:var(--lg-control);border-color:var(--lg-rim);box-shadow:var(--lg-control-depth);
+}
+html body:not(.eco-mode) :is(#settingsTabs button[aria-selected=true],.search-source.active,
+  .search-source[aria-pressed=true],.setting-segments button[aria-pressed=true],.radio-chips button[aria-pressed=true],
+  .discovery-album:active,#settingsPage .font-option[aria-pressed=true]) {
+  background:var(--lg-selected);border-color:var(--lg-rim-cool);
+  box-shadow:inset 0 1px var(--lg-rim),0 3px 12px -9px var(--lg-shadow);
+}
+html body:not(.eco-mode) :is(.btn.primary,.pill.primary,.go,#waveStart,#waveLaunch,.ctrl.play) {
+  background:radial-gradient(ellipse at 31% 0%,rgb(255 255 255/.40),transparent 64%),
+    linear-gradient(155deg,var(--accent),color-mix(in srgb,var(--accent) 78%,var(--accent-2)));
+  border-color:rgb(255 255 255/.43);
+  color:var(--on-accent);
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.55),inset 0 -1.5px 3px rgb(0 0 0/.17),
+    0 8px 22px -12px rgb(var(--accent-rgb)/.72);
+}
+/* Lists and settings cards stay a clear content plane. A bevel without blur. */
+html body:not(.eco-mode) :is(#playlistsGrid .pl-card,#settingsPage > .card,.don-block) {
+  --lg-alpha:var(--lg-card-alpha);
+  background:var(--lg-tint);border-color:var(--lg-rim);box-shadow:var(--lg-control-depth);
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body:not(.eco-mode) :is(#resultsList,.discovery-tracks) .track-item.active {
+  background:var(--lg-selected);border-color:var(--lg-rim-cool);
+  box-shadow:inset 0 1px var(--lg-rim);
+}
+html body:not(.eco-mode) :is(#settingsPage .theme-card,#settingsPage .font-option,.theme-editor,
+  .setup-choice > span,.setup-overview-card) {
+  background:var(--lg-control);border-color:var(--lg-rim);box-shadow:inset 0 1px var(--lg-soft);
+}
+html body:not(.eco-mode) :is(#settingsPage .theme-card[aria-pressed=true],#settingsPage .font-option[aria-pressed=true],
+  .setup-choice input:checked + span) {
+  background:var(--lg-selected);border-color:var(--lg-rim-cool);
+}
+html body:not(.eco-mode) :is(#settingsPage .switch-row i,.switch-row i) {
+  box-shadow:inset 0 1px 3px var(--lg-rim-dark),inset 0 -1px var(--lg-rim);
+}
+html body:not(.eco-mode) .switch-row i::after {
+  box-shadow:inset 0 1px rgb(255 255 255/.8),0 2px 6px var(--lg-shadow);
+}
+/* Popovers have enough density for text in every theme. */
+html body:not(.eco-mode) :is(.menu,.modal-card,.toast,#studio,#releaseDialog,#deviceTracksDialog,#initialSetup,.wave-pane,
+  .studio-choice-menu,.wave-volume-popover) {
+  --lg-alpha:var(--lg-pop-alpha);
+  background:var(--lg-tint);border-color:var(--lg-rim);box-shadow:var(--lg-depth);
+}
+html body:not(.eco-mode) :is(.modal-card,#studio,#initialSetup,.wave-pane) {
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+/* The full screen player's content remains opaque to keep its swipe cheap.
+   Only its toolbar and controls use the glass material. */
+html body:not(.eco-mode) .workspace > .player.mob-expanded.dock-expanded {
+  background:radial-gradient(ellipse at 42% 13%,rgb(var(--accent-rgb)/.105),transparent 53%),
+    radial-gradient(ellipse at 96% 105%,rgb(var(--accent2-rgb)/.055),transparent 60%),
+    linear-gradient(154deg,rgb(var(--bg2-rgb)),rgb(var(--bg-rgb)))!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body:not(.eco-mode) .workspace > .player.mob-expanded.dock-expanded .player-action-bar {
+  --lg-alpha: .48;
+  background:var(--lg-tint)!important;border-color:var(--lg-rim)!important;
+  box-shadow:var(--lg-depth)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body:not(.eco-mode) .workspace > .player.mob-expanded.dock-expanded .transport .ctrl:not(.play,.sm) {
+  background:var(--lg-control);border-color:var(--lg-rim);box-shadow:var(--lg-control-depth);
+}
+html body:not(.eco-mode) .workspace > .player.mob-expanded.dock-expanded .transport .ctrl.play {
+  background:radial-gradient(ellipse at 29% 0%,rgb(255 255 255/.52),transparent 64%),
+    linear-gradient(155deg,var(--accent),color-mix(in srgb,var(--accent) 77%,var(--accent-2)));
+  box-shadow:inset 0 1.5px rgb(255 255 255/.55),inset 0 -2px 4px rgb(0 0 0/.13),0 8px 28px -10px rgb(var(--accent-rgb)/.50);
+}
+/* The interaction flare is a single pointer-events:none layer for a brief
+   press. It doesn't animate blur or move the hit target. */
+.lg-contact-glow {
+  position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  z-index:2;opacity:0;overflow:hidden;
+}
+.lg-contact-glow::before {
+  content:"";position:absolute;left:var(--lg-contact-x,50%);top:var(--lg-contact-y,50%);
+  width:208px;height:160px;translate:-50% -50%;
+  background:radial-gradient(ellipse closest-side,rgb(255 255 255/.18),rgb(var(--accent-rgb)/.075) 40%,transparent);
+  animation:lg-contact-expand 460ms cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes lg-contact-expand {from {scale:.48} to {scale:1.35}}
+html.motion-off .lg-contact-glow,html.is-background .lg-contact-glow {display:none!important}
+@media (prefers-reduced-transparency:reduce),(forced-colors:active) {
+  :root {--lg-panel-alpha:1;--lg-float-alpha:1;--lg-card-alpha:1;--lg-pop-alpha:1;--lg-field-alpha:1}
+  html body:not(.eco-mode) :is(#globalPlayerDock,#sidebar.sidebar,.workspace > .content,.menu,.toast) {
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  .lg-contact-glow {display:none!important}
+}
+
+/* Preserve a cover-derived tint on the regular dock, and the theme tint on
+   Wave. Use the actual surface's contrast instead of a fixed dark glyph. */
+html body:not(.eco-mode) #globalPlayerDock .wave-transport #waveStart {
+  background:radial-gradient(ellipse at 30% 0%,rgb(255 255 255/.40),transparent 64%),
+    linear-gradient(155deg,var(--wave-accent),color-mix(in srgb,var(--wave-accent) 82%,var(--wave-secondary)));
+  color:var(--dock-cover-ink,var(--on-accent));
+  box-shadow:inset 0 1px rgb(255 255 255/.54),inset 0 -2px 3px rgb(0 0 0/.16),
+    0 5px 16px -8px var(--wave-accent);
+}
+html body:not(.eco-mode) #globalPlayerDock.dock-wave .wave-transport #waveStart {color:var(--on-accent)}
+html body:not(.eco-mode) #waveScene #waveLaunch {
+  background:radial-gradient(ellipse at 25% 0%,var(--lg-flare),transparent 64%),var(--lg-selected);
+  border-color:var(--lg-rim-cool);color:var(--text);box-shadow:var(--lg-control-depth);
+}
+
+/* Clear, not merely frosted: give the lens a real lightfield to bend even
+   when a neutral black palette has no album art or wallpaper. All static
+   gradients; no shader loop and no scene-wide SVG filter. */
+html body:not(.eco-mode) .ambient::before {
+  background-image:
+    radial-gradient(ellipse at 2% 12%,rgb(var(--ink-rgb)/.045),transparent 40%),
+    radial-gradient(ellipse at 90% 92%,rgb(var(--accent-rgb)/.085),transparent 48%),
+    radial-gradient(ellipse at 54% -15%,rgb(var(--accent2-rgb)/.06),transparent 42%),
+    linear-gradient(126deg,transparent 0% 40%,rgb(var(--accent-rgb)/.08) 49%,rgb(var(--ink-rgb)/.11) 51%,transparent 58%),
+    linear-gradient(155deg,currentColor,transparent 70%);
+}
+html[data-liquid-tone="light"] body:not(.eco-mode) .ambient::before {
+  background-image:
+    radial-gradient(ellipse at 4% 2%,rgb(255 255 255/.27),transparent 46%),
+    radial-gradient(ellipse at 95% 100%,rgb(var(--accent-rgb)/.09),transparent 52%),
+    linear-gradient(126deg,transparent 24%,rgb(255 255 255/.16) 48%,transparent 64%),
+    linear-gradient(155deg,currentColor,transparent 72%);
+}
+html body:not(.eco-mode) .workspace > .content {
+  background:linear-gradient(150deg,rgb(var(--bg2-rgb)/var(--lg-alpha)),rgb(var(--bg-rgb)/var(--lg-alpha)));
+  border-color:rgb(var(--ink-rgb)/.13);
+  box-shadow:inset 0 1px var(--lg-soft),0 12px 30px -20px var(--lg-shadow);
+}
+html body:not(.eco-mode) :is(#globalPlayerDock,#sidebar.sidebar,#settingsPage > .card,
+    #playlistsGrid .pl-card,#settingsTabs,#searchBarBox,#playlistFilterBox,.modal-card,.wave-pane,
+    .workspace > .player.mob-expanded.dock-expanded .player-action-bar) {
+  /* Sculpted convex lens: concentrated upper-corner light and reverse rim glow. */
+  background-image:
+    radial-gradient(ellipse at 0% 0%,var(--lg-flare),transparent 51%),
+    radial-gradient(ellipse at 100% 100%,var(--lg-caustic),transparent 55%),
+    linear-gradient(180deg,var(--lg-soft),transparent 21% 76%,var(--lg-soft)),
+    linear-gradient(150deg,rgb(var(--bg2-rgb)/var(--lg-alpha,.45)),color-mix(in srgb,rgb(var(--bg2-rgb)/var(--lg-alpha,.45)) 78%,rgb(var(--bg-rgb)/var(--lg-alpha,.45))));
+  border-color:rgb(var(--ink-rgb)/.16);
+  box-shadow:inset 0 1px 1px var(--lg-rim-hot),inset 1px 0 2px var(--lg-rim),
+    inset 0 -1px 1px var(--lg-rim-cool),inset 0 -4px 10px -8px var(--lg-rim-hot),
+    0 8px 28px -16px var(--lg-shadow);
+}
+html body:not(.eco-mode) #globalPlayerDock.dock-wave {
+  background-image:
+    radial-gradient(ellipse at 0% 0%,var(--lg-flare),transparent 51%),
+    radial-gradient(ellipse at 100% 100%,var(--lg-caustic),transparent 55%),
+    linear-gradient(180deg,var(--lg-soft),transparent 24% 76%,var(--lg-soft)),
+    linear-gradient(150deg,rgb(var(--bg2-rgb)/var(--lg-alpha)),rgb(var(--bg-rgb)/var(--lg-alpha)));
+}
+/* Additional lamination rim on cards, not on each song row. The rounded
+   mask leaves all of the text and artwork completely unobstructed. */
+html body:not(.eco-mode) :is(#settingsPage > .card,#playlistsGrid .pl-card,#settingsTabs,#searchBarBox,#playlistFilterBox) {position:relative}
+@supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)) {
+  html body:not(.eco-mode) :is(#globalPlayerDock,#sidebar.sidebar,#settingsPage > .card,
+    #playlistsGrid .pl-card,#settingsTabs,#searchBarBox,#playlistFilterBox,
+    .workspace > .player.mob-expanded.dock-expanded .player-action-bar)::after {
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    padding:.8px;
+    background:linear-gradient(123deg,var(--lg-rim-hot) 0%,var(--lg-rim) 20%,transparent 42% 60%,
+      var(--lg-rim-cool) 87%,var(--lg-rim-hot) 100%);
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;
+    mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    mask-composite:exclude;
+    box-shadow:none;
+  }
+}
+html body:not(.eco-mode) .workspace > .player.mob-expanded.dock-expanded .player-action-bar {
+  background:
+    radial-gradient(ellipse at 0% 0%,var(--lg-flare),transparent 55%),
+    radial-gradient(ellipse at 100% 100%,var(--lg-caustic),transparent 55%),
+    linear-gradient(180deg,var(--lg-soft),transparent 35% 68%,var(--lg-soft)),
+    rgb(var(--bg2-rgb)/.48)!important;
+  box-shadow:inset 0 1px 1px var(--lg-rim-hot),inset 0 -1px 1px var(--lg-rim-cool),
+    0 8px 28px -16px var(--lg-shadow)!important;
+}
+html body:not(.eco-mode) :is(.ctrl.play,#waveStart) {
+  border-radius:50%;
+}
+@media (prefers-reduced-transparency:reduce),(forced-colors:active) {
+  html body:not(.eco-mode) :is(#globalPlayerDock,#sidebar.sidebar,#settingsPage > .card,
+     #playlistsGrid .pl-card,#settingsTabs,#searchBarBox,#playlistFilterBox,.modal-card,
+     .workspace > .content,.workspace > .player.mob-expanded.dock-expanded .player-action-bar) {
+    background:rgb(var(--bg2-rgb))!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+}
+
+/* Like the native material, the desktop player floats over the scrolling
+   content, so actual track rows and artwork can pass under its optical rim.
+   The final list items remain scrollable above the controls. The Wave's
+   dedicated layout and compact/mobile dock retain their original flow. */
+@media (min-width:821px) and (min-height:541px) {
+  html.is-windows body:not(.eco-mode) .workspace.interplay-global-dock:not(:has(#tracksView.radio-view)) {
+    position:relative;
+  }
+  html.is-windows body:not(.eco-mode) .workspace.interplay-global-dock:not(:has(#tracksView.radio-view)) > #globalPlayerDock {
+    position:absolute;
+    left:calc(50% - 7px);bottom:14px;translate:-50% 0;
+    width:min(1080px,calc(100% - 42px));
+  }
+  html.is-windows body:not(.eco-mode) .workspace.interplay-global-dock:not(:has(#tracksView.radio-view))
+    :is(#resultsList,#playlistsGrid,#settingsPage,#discoveryScroll,#lyricsView #lyricsContainer) {
+    padding-bottom:calc(var(--lg-dock-clearance,138px) + 22px);
+    scroll-padding-bottom:var(--lg-dock-clearance,138px);
+  }
+  /* For a scrollable panel wearing the glass, a slightly stronger base tint
+     keeps the transport readable over saturated artwork and track titles. */
+  html.is-windows body:not(.eco-mode) .workspace.interplay-global-dock:not(:has(#tracksView.radio-view)) > #globalPlayerDock {
+    --lg-alpha:clamp(.53,var(--lg-float-alpha),.94);
+  }
+}
+
+@media (min-width:821px) and (max-width:1100px) and (min-height:541px) {
+  html.is-windows body:not(.eco-mode) .workspace.interplay-global-dock:not(:has(#tracksView.radio-view)) > #globalPlayerDock {
+    --lg-alpha:clamp(.58,var(--lg-float-alpha),.94);
+  }
+}
+
+
+/* Liquid motion: a travelling, deformable highlight and short compositor-only
+   reactions. The control's hit area and actual navigation never wait for it. */
+:root {
+  --lg-spring:cubic-bezier(.2,.8,.24,1.08);
+  --lg-release:cubic-bezier(.2,.82,.22,1);
+}
+.lg-moving-lens {
+  position:absolute;pointer-events:none;z-index:0;transform-origin:top left;
+  border:1px solid var(--lg-rim-cool);
+  background:linear-gradient(160deg,var(--lg-flare),transparent 58%),var(--lg-selected);
+  box-shadow:inset 0 1px 0 var(--lg-rim-hot),inset 0 -1px 0 var(--lg-rim-dark),0 4px 12px -8px var(--lg-shadow);
+}
+html body:not(.eco-mode) :is(#sidebar,#settingsTabs)[data-liquid-moving] button {
+  z-index:1;
+}
+html body:not(.eco-mode) #sidebar[data-liquid-moving] .side-btn.active,
+html body:not(.eco-mode) #settingsTabs[data-liquid-moving] button[aria-selected=true] {
+  background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+}
+@media all {
+  html:not(.motion-off) body:not(.eco-mode) :is(.side-btn,.pill,.btn,.round-btn,.mini-btn,.ctrl,.tool,.chip,
+    .search-source,.playlist-add,.pl-card,.theme-card,.menu-item,.studio-choice-trigger,#settingsTabs button) {
+    transition-duration:220ms;
+    transition-timing-function:var(--lg-spring);
+  }
+  html:not(.motion-off) body:not(.eco-mode) :is(.side-btn,.pill,.btn,.round-btn,.mini-btn,.ctrl,.tool,.chip,
+    .search-source,.playlist-add,.pl-card,.theme-card,.menu-item,.studio-choice-trigger,#settingsTabs button):active {
+    scale:.945;
+    transition-duration:95ms;
+    transition-timing-function:ease-out;
+  }
+  html:not(.motion-off) body:not(.eco-mode) .ctrl.play:active {scale:.91}
+  html:not(.motion-off) body:not(.eco-mode) :is(.menu,.studio-choice-menu,.wave-volume-popover):not([hidden]) {
+    animation:lg-glass-open 300ms var(--lg-spring);
+  }
+  html:not(.motion-off) body:not(.eco-mode) .menu-item {animation:lg-menu-item 190ms var(--lg-release)}
+  html:not(.motion-off) body:not(.eco-mode) .modal-card {
+    animation:lg-glass-open 330ms var(--lg-spring);
+  }
+  @keyframes lg-glass-open {
+    from {opacity:.25;scale:.90;translate:0 10px}
+    to {opacity:1;scale:1;translate:0 0}
+  }
+  @keyframes lg-menu-item {
+    from {opacity:.55;translate:0 3px}
+    to {opacity:1;translate:0 0}
+  }
+  @supports (transition-behavior:allow-discrete) {
+    html:not(.motion-off) body:not(.eco-mode) :is(.modal .modal-card,#studio,#releaseDialog,#deviceTracksDialog) {
+      animation:none;
+      transition:scale 320ms var(--lg-spring),translate 320ms var(--lg-release),opacity 155ms ease-out,
+        display 155ms allow-discrete,overlay 155ms allow-discrete;
+    }
+    html:not(.motion-off) body:not(.eco-mode) .modal[hidden] .modal-card,
+    html:not(.motion-off) body:not(.eco-mode) :is(#studio,#releaseDialog,#deviceTracksDialog):not([open]) {
+      scale:.94;translate:0 10px;opacity:0;transition-duration:145ms;
+    }
+    html:not(.motion-off) body:not(.eco-mode) :is(#studio,#releaseDialog,#deviceTracksDialog)[open] {
+      scale:1;translate:0 0;opacity:1;
+    }
+    @starting-style {
+      html:not(.motion-off) body:not(.eco-mode) .modal:not([hidden]) .modal-card,
+      html:not(.motion-off) body:not(.eco-mode) :is(#studio,#releaseDialog,#deviceTracksDialog)[open] {
+        scale:.92;translate:0 15px;opacity:.5;
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  html:not(.force-app-motion) :is(.lg-moving-lens,.lg-contact-glow) {display:none!important}
+}
+@media (prefers-reduced-transparency:reduce),(forced-colors:active) {
+  .lg-moving-lens,.lg-contact-glow {display:none!important}
+}
+
+/* Keep the vertical settings navigation reachable above the floating dock
+   even at short desktop heights; only the content scroller goes beneath it. */
+@media (min-width:821px) and (min-height:541px) {
+  @container preferences (min-width:865px) {
+    html.is-windows body:not(.eco-mode) .workspace.interplay-global-dock #settingsTabs {
+      margin-bottom:calc(var(--lg-dock-clearance,138px) + 10px);
+    }
+  }
+}
+
+
+/* A thin mobile specular bead travels over the actual control capsules.
+   It is a single temporary layer: no layout work or blur on animation frames. */
+.lg-press-lens {
+  position:absolute;z-index:5;pointer-events:none;transform-origin:top left;
+  border:1px solid var(--lg-rim-hot);
+  background:linear-gradient(160deg,rgb(255 255 255/.13),transparent 30% 68%,rgb(var(--accent-rgb)/.08));
+  box-shadow:inset 0 1px 3px rgb(255 255 255/.16),inset 0 -1px 2px var(--lg-rim-cool),0 0 6px -4px var(--lg-rim-hot);
+}
+html:not(.motion-off) body:not(.eco-mode) :is(.view-head,.studio-bar) {position:relative}
+@media (prefers-reduced-motion:reduce) {
+  html:not(.force-app-motion) .lg-press-lens {display:none!important}
+}
+@media (prefers-reduced-transparency:reduce),(forced-colors:active) {
+  .lg-press-lens {display:none!important}
+}
+
+/* The native DWM acrylic material is underneath this theme tint.
+   One translucent layer across the whole window, no screen capture. */
+html.is-windows.desktop-transparent {
+  --lg-panel-alpha:.76;--lg-card-alpha:.69;--lg-float-alpha:.70;--lg-pop-alpha:.96;
+}
+html.is-windows.desktop-transparent[data-liquid-tone=light] {
+  --lg-panel-alpha:.88;--lg-card-alpha:.82;--lg-float-alpha:.84;
+}
+html.is-windows.desktop-transparent .app {
+  background:linear-gradient(155deg,rgb(var(--bg2-rgb)/var(--lg-window-top,.24)),rgb(var(--bg-rgb)/var(--lg-window-bottom,.33)))!important;
+  box-shadow:none!important;border-color:transparent;
+}
+html.is-windows.desktop-transparent .ambient {display:none!important}
+html.is-windows.desktop-transparent .workspace > .content,
+html.is-windows.desktop-transparent .workspace > .content::before {
+  background:transparent!important;box-shadow:none!important;border-color:transparent!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html.is-windows.desktop-transparent .titlebar {
+  background:rgb(var(--bg2-rgb)/.66);border-bottom:1px solid var(--lg-rim);
+}
+html.is-windows.desktop-transparent .content .view-head {
+  background:var(--lg-tint);--lg-alpha:.85;border:1px solid var(--lg-rim);border-radius:18px;
+  padding:10px 12px;box-shadow:var(--lg-control-depth);
+}
+html.is-windows.desktop-transparent .content :is(.track-item,.empty,.discovery-hero,.lyric-plain) {
+  background-color:rgb(var(--bg2-rgb)/.83);
+}
+html.is-windows.desktop-transparent .content .track-item.active {
+  background:linear-gradient(145deg,rgb(var(--accent-rgb)/.27),transparent),rgb(var(--bg2-rgb)/.88)!important;
+}
+html.is-windows.desktop-transparent .content :is(#lyricsContainer,.lyrics-plain-status) {
+  background-color:rgb(var(--bg-rgb)/.82);border-radius:18px;
+}
+html.is-windows.desktop-transparent body:not(.eco-mode) .workspace > .player.mob-expanded.dock-expanded {
+  background:linear-gradient(155deg,rgb(var(--bg2-rgb)/.85),rgb(var(--bg-rgb)/.68))!important;
+}
+html.is-windows.desktop-transparent #globalPlayerDock,
+html.is-windows.desktop-transparent #sidebar.sidebar {
+  --lg-alpha:clamp(.65,var(--lg-float-alpha),.96);
+}
+/* Scrolling remains native on touch/trackpads, with a quiet rounded thumb.
+   No continuous animation of the track or its contents. */
+html :is(.tracks,.settings,.pl-grid,.discovery-scroll,.lyrics,#settingsTabs,#waveRows,.menu-items,#deviceTracksList,#releaseNotes) {
+  scrollbar-width:thin;scrollbar-color:rgb(var(--ink-rgb)/.22) transparent;
+}
+html :is(.tracks,.settings,.pl-grid,.discovery-scroll,.lyrics,#settingsTabs,#waveRows,.menu-items,#deviceTracksList,#releaseNotes)::-webkit-scrollbar-thumb {
+  border-radius:99px;background:rgb(var(--ink-rgb)/.22);border:1px solid transparent;background-clip:padding-box;
+}
+html :is(.tracks,.settings,.pl-grid,.discovery-scroll,.lyrics,#settingsTabs,#waveRows,.menu-items,#deviceTracksList,#releaseNotes):hover::-webkit-scrollbar-thumb {
+  background-color:rgb(var(--ink-rgb)/.37);
+}
+
+/* An empty list needs only a compact glass message, not a tinted full-width slab. */
+html.is-windows.desktop-transparent #resultsList > .empty {
+  width:min(440px,100%);min-height:180px;margin:12px auto;
+  padding:22px 18px;border:1px solid var(--lg-rim);border-radius:24px;
+  background:linear-gradient(155deg,var(--lg-soft),transparent 65%),rgb(var(--bg2-rgb)/.78);
+  box-shadow:var(--lg-control-depth);
+}
+
+
+/* A polished clear glass lens, inspired by the user's taskbar: a thin silver
+   edge, tight specular glints, pale highlights and a dark translucent core.
+   DWM alone blurs the actual desktop; gradients stay static. */
+html.is-windows.desktop-transparent[data-desktop-glass-style=glossy] {
+  --lg-panel-alpha:.56;
+  --lg-card-alpha:.57;
+  --lg-float-alpha:.55;
+  --lg-rim:rgb(255 255 255/.18);
+  --lg-rim-hot:rgb(255 255 255/.39);
+}
+html.is-windows.desktop-transparent[data-desktop-glass-style=glossy][data-liquid-tone=light] {
+  --lg-panel-alpha:.75;--lg-card-alpha:.72;--lg-float-alpha:.74;
+}
+html.is-windows.desktop-transparent[data-desktop-glass-style=glossy] .app {
+  background:
+    linear-gradient(175deg,rgb(255 255 255/.065) 0%,transparent 9%,transparent 80%,rgb(255 255 255/.04) 100%),
+    linear-gradient(155deg,rgb(var(--bg2-rgb)/var(--lg-gloss-top,.13)),rgb(var(--bg-rgb)/var(--lg-gloss-bottom,.22)))!important;
+  border:1px solid var(--lg-rim);border-top-color:var(--lg-rim-hot);
+  box-shadow:inset 0 1px 0 var(--lg-rim),inset 0 -1px 0 var(--lg-rim-dark)!important;
+}
+html.is-windows.desktop-transparent[data-desktop-glass-style=glossy] .titlebar {
+  background:linear-gradient(180deg,rgb(255 255 255/.12),transparent 90%),rgb(var(--bg-rgb)/.38);
+  border-bottom-color:rgb(255 255 255/.14);
+}
+html.is-windows.desktop-transparent[data-desktop-glass-style=glossy] :is(#globalPlayerDock,#sidebar.sidebar) {
+  --lg-alpha:clamp(.48,var(--lg-float-alpha),.92);
+  background-image:
+    radial-gradient(ellipse at 2% 2%,var(--lg-flare),transparent 46%),
+    radial-gradient(ellipse at 97% 109%,var(--lg-caustic),transparent 62%),
+    linear-gradient(180deg,var(--lg-soft),transparent 19% 73%,var(--lg-soft)),
+    linear-gradient(155deg,rgb(var(--bg2-rgb)/var(--lg-alpha)),rgb(var(--bg-rgb)/var(--lg-alpha)));
+  box-shadow:inset 0 1px var(--lg-rim-hot),inset 0 -1px var(--lg-rim-dark),0 6px 20px -14px var(--lg-shadow);
+}
+html.is-windows.desktop-transparent[data-desktop-glass-style=glossy] .content .view-head {
+  --lg-alpha:.63;
+  background:linear-gradient(180deg,var(--lg-soft),transparent 60%),rgb(var(--bg2-rgb)/var(--lg-alpha));
+  border-color:var(--lg-rim);
+}
+#desktopGlassStyle:not([hidden]) {
+  display:flex;gap:4px;padding:4px;border:1px solid var(--lg-rim);border-radius:14px;background:var(--lg-rail);
+}
+#desktopGlassStyle button {
+  flex:1;min-width:0;min-height:36px;border-radius:10px;font-weight:650;font-size:12px;
+  border:1px solid transparent;color:var(--muted);
+}
+#desktopGlassStyle button[aria-pressed=true] {
+  background:var(--lg-selected);border-color:var(--lg-rim-cool);color:var(--text);box-shadow:inset 0 1px var(--lg-rim);
+}
+
+
+/* A focused player is a solid, self-contained canvas. Desktop glass is
+   still visible behind the regular library, never behind the open player. */
+html.is-windows.desktop-transparent.player-dock-expanded .app {
+  background:rgb(var(--bg-rgb))!important;
+}
+html.is-windows.desktop-transparent.player-dock-expanded .titlebar {
+  background:rgb(var(--bg2-rgb))!important;
+}
+html.is-windows.desktop-transparent.player-dock-expanded body .workspace > .player.mob-expanded.dock-expanded {
+  background:radial-gradient(ellipse at 42% 13%,rgb(var(--accent-rgb)/.10),transparent 53%),
+    radial-gradient(ellipse at 96% 105%,rgb(var(--accent2-rgb)/.055),transparent 60%),
+    linear-gradient(154deg,rgb(var(--bg2-rgb)),rgb(var(--bg-rgb)))!important;
+  opacity:1;
+}
+#searchSources,#desktopGlassStyle {position:relative}
+html body:not(.eco-mode) :is(#searchSources,#desktopGlassStyle)[data-liquid-moving] button {
+  position:relative;z-index:1;
+}
+html body:not(.eco-mode) :is(#searchSources,#desktopGlassStyle)[data-liquid-moving] button[aria-pressed=true] {
+  background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+}
+
+@media all {
+  /* Shape, position and opacity only; long lists and active visualizers do
+     not get a running animation just for being on screen. */
+  html:not(.motion-off) body:not(.eco-mode) :is(.switch-row i,.switch-ui) {
+    transition:background-color 260ms ease,scale 230ms var(--lg-spring);
+  }
+  html:not(.motion-off) body:not(.eco-mode) :is(.switch-row i,.switch-ui)::after {
+    transition:transform 300ms var(--lg-spring),scale 240ms var(--lg-spring);
+  }
+  html:not(.motion-off) body:not(.eco-mode) .switch-row:active i {scale:.96}
+  html:not(.motion-off) body:not(.eco-mode) :is(.wave-actions,.wave-transport,.player-action-bar) button[aria-pressed=true] > .ic {
+    animation:lg-icon-selected 300ms var(--lg-release);
+  }
+  @keyframes lg-icon-selected {
+    0% {scale:.74;opacity:.65}
+    64% {scale:1.13;opacity:1}
+    100% {scale:1}
+  }
+  html:not(.motion-off) body:not(.eco-mode) .wave-pane {
+    scale:1;transform-origin:right center;
+    transition:transform 430ms var(--lg-release),scale 430ms var(--lg-release),opacity 260ms ease,visibility 430ms;
+  }
+  html:not(.motion-off) body:not(.eco-mode) .wave-pane[inert] {
+    scale:.965;transform:translateX(65px);opacity:0;
+  }
+  html:not(.motion-off) body:not(.eco-mode) .toast {
+    animation:lg-toast-in 320ms var(--lg-spring);
+  }
+  html:not(.motion-off) body:not(.eco-mode) .toast.out {
+    scale:.94;opacity:0;translate:0 10px;transform:none;
+    transition:opacity 220ms ease,scale 250ms var(--lg-release),translate 250ms var(--lg-release);
+  }
+  @keyframes lg-toast-in {
+    from {opacity:0;scale:.90;translate:0 14px}
+    to {opacity:1;scale:1;translate:0 0}
+  }
+  html:not(.motion-off) body:not(.eco-mode) :is(.track-actions button,.wave-row button,.font-option,.theme-card,.pl-card,.discovery-album,.setting-segments button,#desktopGlassStyle button) {
+    transition:scale 220ms var(--lg-spring),color 170ms,background-color 170ms,border-color 170ms,opacity 170ms;
+  }
+  html:not(.motion-off) body:not(.eco-mode) :is(.track-actions button,.wave-row button,.font-option,.theme-card,.pl-card,.discovery-album,.setting-segments button,#desktopGlassStyle button):active {
+    scale:.95;transition-duration:95ms;
+  }
+  @supports (transition-behavior:allow-discrete) {
+    html:not(.motion-off) body:not(.eco-mode) :is(.menu,.studio-choice-menu),
+    html:not(.motion-off) body:not(.eco-mode) :is(.menu,.studio-choice-menu):not([hidden]) {
+      animation:none;
+      transition:opacity 180ms ease,scale 320ms var(--lg-spring),translate 320ms var(--lg-release),display 180ms allow-discrete;
+    }
+    html:not(.motion-off) body:not(.eco-mode) :is(.menu,.studio-choice-menu)[hidden] {
+      opacity:0;scale:.94;translate:0 7px;pointer-events:none;transition-duration:160ms;
+    }
+    @starting-style {
+      html:not(.motion-off) body:not(.eco-mode) :is(.menu,.studio-choice-menu):not([hidden]) {
+        opacity:.10;scale:.92;translate:0 10px;
+      }
+    }
+  }
+}
+
+
+/* Palette-aware polished glass. Light themes must remain light even over a
+   dark system Acrylic backdrop; custom panel and background colors are kept
+   separate and text contrast is chosen by the existing palette editor. */
+:root {
+  --glow:rgb(var(--accent-rgb)/.17);
+  --accent-glow:rgb(var(--accent-rgb)/.12);
+  --lg-window-top:.26;--lg-window-bottom:.38;
+  --lg-gloss-top:.13;--lg-gloss-bottom:.22;
+}
+:root:not([data-theme=midnight-glass]) {
+  --lg-window-top:.37;--lg-window-bottom:.49;
+  --lg-gloss-top:.28;--lg-gloss-bottom:.39;
+}
+:root[data-liquid-tone=light] {
+  --lg-window-top:.70;--lg-window-bottom:.82;
+  --lg-gloss-top:.66;--lg-gloss-bottom:.77;
+}
+html.is-windows.desktop-transparent[data-liquid-tone=light] {
+  --lg-card-alpha:.87;--lg-float-alpha:.88;--lg-field-alpha:.86;
+}
+html.is-windows.desktop-transparent[data-desktop-glass-style=glossy][data-liquid-tone=light] {
+  --lg-card-alpha:.86;--lg-float-alpha:.87;
+  --lg-rim:rgb(var(--ink-rgb)/.16);--lg-rim-hot:rgb(255 255 255/.48);
+}
+html.is-windows.desktop-transparent[data-liquid-tone=light] .titlebar {
+  background:rgb(var(--bg2-rgb)/.86);
+  color:var(--text);
+}
+html.is-windows.desktop-transparent[data-liquid-tone=light] .brand {color:var(--text)}
+html.is-windows.desktop-transparent[data-liquid-tone=light][data-desktop-glass-style=glossy] .content .view-head {
+  --lg-alpha:.88;
+}
+html[data-theme=custom] :is(#globalPlayerDock,#sidebar.sidebar,#settingsPage > .card,#playlistsGrid .pl-card,
+  .modal-card,.wave-pane,#settingsTabs,#searchBarBox,#playlistFilterBox) {
+  /* Deliberately use the panel swatch, even when the background swatch has
+     the opposite lightness. */
+  background-color:rgb(var(--bg2-rgb)/.62);
+}
+html[data-theme=custom][data-liquid-tone=light] :is(#globalPlayerDock,#sidebar.sidebar,#settingsPage > .card,
+  #playlistsGrid .pl-card,.modal-card,.wave-pane,#settingsTabs) {
+  background-color:rgb(var(--bg2-rgb)/.81);
+}
+html.custom-glass.is-windows.desktop-transparent {
+  --lg-panel-alpha:clamp(.48,calc(.48 + var(--panel-alpha,.08)*.42),.94);
+  --lg-float-alpha:clamp(.48,calc(.46 + var(--panel-alpha,.08)*.48),.96);
+}
+html.custom-glass.is-windows.desktop-transparent[data-liquid-tone=light] {
+  --lg-panel-alpha:clamp(.74,calc(.69 + var(--panel-alpha,.08)*.28),.96);
+  --lg-float-alpha:clamp(.74,calc(.69 + var(--panel-alpha,.08)*.28),.97);
+}
+html body:not(.eco-mode) .stage .sleeve {
+  box-shadow:0 10px 24px rgb(0 0 0/.28),0 0 15px rgb(var(--accent-rgb)/.12);
+}
+html body:not(.eco-mode) :is(.ctrl.play,#waveStart) {
+  box-shadow:inset 0 1px 0 var(--lg-rim-hot),0 5px 16px -9px rgb(var(--accent-rgb)/.24)!important;
+}
+html body:not(.eco-mode) :is(.modal-card,#studio,#releaseDialog,#deviceTracksDialog,.wave-pane) {
+  box-shadow:inset 0 1px var(--lg-rim),0 12px 30px -15px var(--lg-shadow);
+}
+html body:not(.eco-mode) :is(#seekBar,#waveSeek)::-webkit-slider-thumb {
+  box-shadow:0 0 0 2px rgb(var(--accent-rgb)/.17),0 0 5px rgb(var(--accent-rgb)/.34);
+}
+html body:not(.eco-mode) .ambient .orb {opacity:.22}
+html body:not(.eco-mode) .ambient #ambientImg.on {opacity:.20}
+
+/* Opposite-lightness custom swatches must not put dark lyrics on a dark
+   background (or light controls on white). The focused player uses the
+   user's panel color as its material while retaining a hint of backdrop. */
+html[data-theme=custom] body:not(.eco-mode) .workspace > .player.mob-expanded.dock-expanded,
+html.is-windows.desktop-transparent.player-dock-expanded[data-theme=custom] body .workspace > .player.mob-expanded.dock-expanded {
+  background:linear-gradient(154deg,rgb(var(--bg2-rgb)),color-mix(in srgb,rgb(var(--bg2-rgb)) 86%,rgb(var(--bg-rgb))))!important;
+}
+html.is-windows.desktop-transparent[data-theme=custom] .titlebar,
+html.is-windows.desktop-transparent[data-theme=custom][data-desktop-glass-style=glossy] .titlebar {
+  background:rgb(var(--bg2-rgb)/.84);
+}
+
+
+/* Match the native Windows 11 corner radius instead of leaving an
+   uncovered square of acrylic behind a larger simulated CSS radius. */
+html.is-windows:not(.maximized,.player-fullscreen) .app {
+  border-radius:8px!important;
+}
+html.is-windows:is(.maximized,.player-fullscreen) .app {
+  border-radius:0!important;
+}

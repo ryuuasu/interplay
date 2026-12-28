@@ -1,8 +1,7 @@
 {
   "name": "interplay",
   "private": true,
-  "license": "GPL-3.0-only",
-  "version": "0.4.5",
+  "version": "0.4.7",
   "type": "module",
   "scripts": {
     "release:prepare": "node tools/release.mjs prepare",

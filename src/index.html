@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="settings.css" />
   <link rel="stylesheet" href="donate.css" />
   <link rel="stylesheet" href="audio-fx.css" />
+  <link rel="stylesheet" href="liquid-glass.css" />
 </head>
 <body>
   <svg class="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -430,6 +431,11 @@
               </div>
               <div class="card" data-page="design">
                 <div class="card-title">Эффекты</div>
+                <label class="switch-row" id="desktopGlassRow" hidden><span>Стекло окна<small>Рабочий стол и приложения видны сквозь размытие (Windows).</small></span><input type="checkbox" id="chkDesktopGlass"><i class="switch-ui"></i></label>
+                <div id="desktopGlassStyle" class="desktop-glass-style" role="group" aria-label="Вид стекла окна" hidden>
+                  <button type="button" data-glass-style="glossy" aria-pressed="true">Глянцевое</button>
+                  <button type="button" data-glass-style="matte" aria-pressed="false">Матовое</button>
+                </div>
                 <label class="switch-row"><span>Снег в приложении</span><input type="checkbox" id="chkSnow"><i class="switch-ui"></i></label>
               </div>
               <div class="card" data-page="about" hidden>
@@ -771,5 +777,6 @@
   <script src="settings.js"></script>
   <script src="setup.js"></script>
   <script src="last-track.js"></script>
+  <script src="liquid-glass.js"></script>
 </body>
 </html>

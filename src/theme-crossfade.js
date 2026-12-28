@@ -4,8 +4,8 @@
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let timer = 0;
-  const enabled = () => !reduced.matches && !document.hidden &&
-    (typeof motionEnabled !== 'function' || motionEnabled());
+  const enabled = () => !document.hidden &&
+    (typeof motionEnabled === 'function' ? motionEnabled() : !reduced.matches);
   function stopThemeMotion() {
     clearTimeout(timer);
     timer = 0;

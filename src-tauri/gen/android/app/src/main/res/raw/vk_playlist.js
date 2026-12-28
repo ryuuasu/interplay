@@ -27,8 +27,11 @@
     const author = pick(row,'MusicTrackRow_Authors','.audio_row__performers, .audio_item__artist, [class*="AudioRow__artist"]');
     const time = pick(row,'MusicTrackRow_Duration','.audio_row__duration, .audio_item__duration, [class*="AudioRow__duration"]');
     const duration = /^\d{1,3}(?::[0-5]\d){1,2}$/.test(time) ? time.split(':').reduce((n,x)=>60*n+Number(x),0) : 0;
-    const url = row.querySelector('img')?.src;
-    const cover = url?.startsWith('https://') && url.length <= 2048 ? url : null;
+    const img = row.querySelector('img');
+    const background = row.querySelector('[style*="background-image"]')?.style.backgroundImage;
+    const cover = [img?.getAttribute('data-src'), img?.currentSrc, img?.src,
+      background?.match(/url\(["']?(https:\/\/[^"')]+)["']?\)/)?.[1]]
+      .find(url => url?.startsWith('https://') && url.length <= 2048) || null;
     const position = row.getAttribute('aria-posinset');
     const id = row.getAttribute('data-audio-id') || row.getAttribute('data-track-id');
     const identity = position && /^\d+$/.test(position) ? 'pos:'+position
@@ -39,6 +42,7 @@
     const prev = state.entries.get(key);
     if (!prev) state.entries.set(key,{title,author,duration,cover});
     else if ((!prev.cover && cover) || (!prev.author && author) || (!prev.duration && duration)) {
+      state.last = '';
       state.entries.set(key,{title,author:author || prev.author,duration:duration || prev.duration,cover:cover || prev.cover});
     }
   }

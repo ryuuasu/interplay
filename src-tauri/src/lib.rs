@@ -3,6 +3,8 @@ mod cover_art;
 mod connections;
 mod updates;
 mod offline;
+#[cfg(target_os = "windows")]
+mod window_shape;
 use once_cell::sync::Lazy;
 use qrcode::{render::svg, QrCode};
 use reqwest::header::{HeaderMap, HeaderValue, ACCEPT, ACCEPT_LANGUAGE, REFERER, USER_AGENT};
@@ -1137,7 +1139,9 @@ fn catalog_requests_for(q: &str, full: bool, wave: bool, recommend: bool, provid
                 "muzofond" => wave_batch(search_muzofond(&q, if full { 14 } else { 4 }).await, wave, recommend).await,
                 "mp3party" => wave_batch(search_mp3party(&q, if full { 12 } else { 4 }).await, wave, recommend).await,
                 "audius" => wave_batch(search_audius(&q, if recommend { 40 } else if full { 10 } else { 5 }, wave).await, wave, recommend).await,
-                "soundcloud" => wave_batch(search_soundcloud_checked(&q, if recommend { 50 } else { 10 }).await, wave, recommend).await,
+                // Metadata playback filters by recording before probing. The first
+                // ten search hits can consist entirely of remixes and covers.
+                "soundcloud" => wave_batch(search_soundcloud_checked(&q, if recommend || !full { 50 } else { 10 }).await, wave, recommend).await,
                 "yandex" => search_yandex_meta(&q, 6).await,
                 "spotify" => search_spotify_meta(&q, 6).await,
                 "itunes" => {
@@ -1242,8 +1246,7 @@ fn matching_recommendation_metadata(track: &Track, credits: &[String], artist: &
         && matches!(track.source.as_str(), "yandex" | "itunes" | "spotify")
 }
 
-// Streaming catalogues can supply exact artist-specific metadata when the
-// canonical catalogues have no matching recording. Require genuine provider
+// Streaming catalogues can supply exact artist-specific metadata. Require genuine provider
 // quality evidence; an uploader name alone or a global chart is not evidence.
 fn matching_stream_catalog(track: &Track, artist: &str, title: Option<&str>) -> bool {
     allowed_recommendation_audio(&track.source, track.provider.as_deref(), &track.stream_url)
@@ -1296,6 +1299,16 @@ async fn recommend_catalog(artist: String, title: Option<String>) -> Vec<Recomme
         let q = query.clone();
         jobs.spawn(async move { search_spotify_credits(&q, 10).await });
     }
+    // Artist radio should not exhaust its first page on metadata with no audio.
+    // Start the streaming catalogues concurrently within the same deadline.
+    let mut streams = tokio::task::JoinSet::new();
+    let start_streams = |streams: &mut tokio::task::JoinSet<Option<Vec<Track>>>| {
+        let q = query.clone();
+        streams.spawn(async move { search_audius(&q, 12, false).await });
+        let q = query.clone();
+        streams.spawn(async move { Some(search_soundcloud(&q, 24).await) });
+    };
+    if title.is_none() { start_streams(&mut streams); }
     let deadline = tokio::time::Instant::now() + Duration::from_secs(6);
     let mut rows = Vec::new();
     while let Ok(Some(batch)) = tokio::time::timeout_at(deadline, jobs.join_next()).await {
@@ -1303,15 +1316,8 @@ async fn recommend_catalog(artist: String, title: Option<String>) -> Vec<Recomme
             rows.extend(batch.into_iter().filter(|(track, credits)| matching_recommendation_metadata(track, credits, artist, title)));
         }
     }
-    // Only when no canonical catalogue matched, use the same exact artist
-    // (or artist+title) in the two permitted providers' own track catalogues.
-    // The total discovery budget remains six seconds, including this fallback.
-    if rows.is_empty() && tokio::time::Instant::now() < deadline {
-        let mut streams = tokio::task::JoinSet::new();
-        let q = query.clone();
-        streams.spawn(async move { search_audius(&q, 12, false).await });
-        let q = query.clone();
-        streams.spawn(async move { Some(search_soundcloud(&q, 24).await) });
+    if title.is_none() || rows.is_empty() {
+        if title.is_some() { start_streams(&mut streams); }
         while let Ok(Some(batch)) = tokio::time::timeout_at(deadline, streams.join_next()).await {
             if let Ok(Some(batch)) = batch {
                 rows.extend(batch.into_iter().filter(|track| matching_stream_catalog(track, artist, title))
@@ -1323,7 +1329,9 @@ async fn recommend_catalog(artist: String, title: Option<String>) -> Vec<Recomme
     }
     // Provider completeness differs. Prefer the richer catalogue and preserve stable
     // ranking within each provider; neither arrival order nor chart traffic is used.
-    rows.sort_by_key(|(row, _)| match row.source.as_str() { "yandex" => 0, "spotify" => 1, _ => 2 });
+    rows.sort_by_key(|(row, _)| match row.source.as_str() {
+        "soundcloud" | "audius" => 0, "yandex" => 1, "spotify" => 2, _ => 3
+    });
     let mut seen = std::collections::HashSet::new();
     rows.into_iter().filter(|(track, _)| seen.insert((norm(&track.author), recommendation_title(track))))
         .take(24).map(|(track, credits)| {
@@ -1644,6 +1652,26 @@ async fn strict_recommendation_live_smoke() {
     }
     assert!(verified_count > 0, "No permitted exact audio available in public streaming catalogs");
 }
+#[tokio::test]
+#[ignore = "Requires public catalogues and live audio"]
+async fn playlist_and_artist_wave_live() {
+    let mut playable = 0;
+    for (artist, title) in [("Кино", "Группа крови"), ("Би-2", "Полковнику никто не пишет")] {
+        let url = resolve_audio_inner("", &format!("{artist} {title}"), false, &[], 0, Some((artist,title))).await;
+        eprintln!("{artist}: playlist audio={}", url.is_some());
+        playable += usize::from(url.is_some());
+    }
+    assert!(playable > 0);
+    let rows = recommend_catalog("ONDA ANDAR".into(), None).await;
+    for row in rows.into_iter().take(4) {
+        if let Some(t) = resolve_recommendation(row).await {
+            assert!(t.verified_wave);
+            return;
+        }
+    }
+    panic!("No verified artist audio in first wave batch");
+}
+
 #[tokio::test]
 #[ignore = "Requires public catalogue diagnostics"]
 async fn recommendation_public_diagnostics() {
@@ -1966,6 +1994,37 @@ fn manual_playback_known_artist_alias_still_requires_exact_recording() {
     assert!(manual_localized_query("Other", "Судно").is_none());
 }
 
+// Playlist providers sometimes move the guest credit from the artist list
+// to the end of the title. Keep all names in order and retain version labels.
+fn recording_credits(artist: &str, title: &str) -> (String, String) {
+    let mut names = norm(artist).replace(" feat ", " ").replace(" ft ", " ");
+    let title = playback_title(title, artist);
+    for marker in [" feat ", " ft "] {
+        if let Some((song, guest)) = title.split_once(marker) {
+            names.push(' ');
+            names.push_str(guest);
+            return (names, song.to_owned());
+        }
+    }
+    (names, title)
+}
+
+#[test]
+fn imported_recording_preserves_guest_and_version() {
+    let mut t: Track = serde_json::from_value(serde_json::json!({
+        "author":"Artist", "title":"Song (feat. Guest)", "duration":183
+    })).unwrap();
+    let rank = |t: &Track| matching_expected_rank("", 182, Some(("Artist, Guest", "Song")), t);
+    assert_eq!(rank(&t), 2);
+    for title in ["Song", "Song (feat. Other)", "Song (feat. Guest) Remix", "Song (Live) ft. Guest"] {
+        t.title = title.into();
+        assert_eq!(rank(&t), 0);
+    }
+    t.title = "Song ft. Guest".into();
+    t.duration = 210;
+    assert_eq!(rank(&t), 0);
+}
+
 fn matching_expected_rank(query: &str, duration: u32, expected: Option<(&str, &str)>, t: &Track) -> u8 {
     let Some((artist, title)) = expected else { return 2 * u8::from(matching_recording(query, duration, t)) };
     if artist.trim().is_empty() || title.trim().is_empty() { return 2 * u8::from(matching_recording(query, duration, t)); }
@@ -1974,6 +2033,7 @@ fn matching_expected_rank(query: &str, duration: u32, expected: Option<(&str, &s
     let title_key = playback_title(title, artist);
     if artist_key.is_empty() || title_key.is_empty() { return 0; }
     if manual_artist_matches(artist, &t.author, duration) && playback_title(&t.title, &t.author) == title_key { return 2; }
+    if duration > 0 && recording_credits(artist, title) == recording_credits(&t.author, &t.title) { return 2; }
     if duration == 0 || t.duration == 0 || duration.abs_diff(t.duration) > 1 ||
         t.source != "soundcloud" || !allowed_recommendation_audio("soundcloud", t.provider.as_deref(), &t.stream_url) {
         return 0;
@@ -2143,6 +2203,14 @@ async fn resolve_audio_inner(
     let localized = expected.and_then(|(artist, title)| manual_localized_query(artist, title));
     let q = localized.as_deref().unwrap_or(q);
     let mut catalogs = catalog_requests(q, false, false, false);
+    // Pasted lists have no duration. A matching catalogue entry can supply
+    // that missing check for a credited upload, never override a known length.
+    let catalog_duration = if duration == 0 && stream_url.is_empty() && expected.is_some() {
+        tokio::time::timeout(Duration::from_millis(1000), search_yandex_meta(q, 8)).await
+            .ok().flatten().unwrap_or_default().into_iter()
+            .find(|t| t.duration > 0 && matching_expected_rank("", 0, expected, t) == 2)
+            .map_or(0, |t| t.duration)
+    } else { 0 };
     let mut probes = tokio::task::JoinSet::<Option<(u8, String)>>::new();
     let mut checked = std::collections::HashSet::new();
     let mut deadline = end;
@@ -2154,14 +2222,20 @@ async fn resolve_audio_inner(
             _ = tokio::time::sleep_until(deadline) => break,
             Some(batch) = catalogs.join_next(), if !catalogs.is_empty() => {
                 let Ok(Some(mut batch)) = batch else { continue };
-                batch.retain(|t| !t.stream_url.is_empty() && matching_expected_rank(&normalized, duration, expected, t) > 0);
-                batch.sort_by_cached_key(|t| (std::cmp::Reverse(matching_expected_rank(&normalized, duration, expected, t)),
+                let rank_for = |t: &Track| {
+                    let rank = matching_expected_rank(&normalized, duration, expected, t);
+                    if rank == 0 && catalog_duration > 0 {
+                        matching_expected_rank(&normalized, catalog_duration, expected, t)
+                    } else { rank }
+                };
+                batch.retain(|t| !t.stream_url.is_empty() && rank_for(t) > 0);
+                batch.sort_by_cached_key(|t| (std::cmp::Reverse(rank_for(t)),
                     std::cmp::Reverse(relevance_score(q, &t.title, &t.author)), latency_rank(&t.stream_url)));
                 for t in batch.into_iter().filter(|t| {
                     (t.stream_url.starts_with("sc_api:") || (t.stream_url != stream_url && !excluded(&t.stream_url, failed)))
                         && checked.insert(t.stream_url.clone())
                 }).take(3) {
-                    let rank = matching_expected_rank(&normalized, duration, expected, &t);
+                    let rank = rank_for(&t);
                     let excluded_streams = failed.to_vec();
                     probes.spawn(async move {
                         static SLOTS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(12);
@@ -2347,12 +2421,46 @@ fn app_info() -> AppInfo {
 
 /* ───────────────────── Точка входа Tauri ───────────────────── */
 
+// Use the Windows compositor's live desktop backdrop. No screen capture,
+// extra renderer or frame loop. All other platforms keep their own material.
+#[tauri::command]
+fn set_desktop_glass(window: tauri::WebviewWindow, enabled: bool) -> Result<&'static str, String> {
+    #[cfg(target_os = "windows")]
+    {
+        if enabled {
+            // The modern desktop acrylic preserves the live background; the
+            // legacy blur draws black on some newer Windows builds.
+            if window_vibrancy::apply_acrylic(&window, Some((18, 18, 18, 88))).is_ok() {
+                return Ok("acrylic");
+            }
+            window_vibrancy::apply_blur(&window, Some((18, 18, 18, 96)))
+                .map_err(|error| error.to_string())?;
+            Ok("blur")
+        } else {
+            let _ = window_vibrancy::clear_acrylic(&window);
+            let _ = window_vibrancy::clear_blur(&window);
+            Ok("off")
+        }
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = (window, enabled);
+        Ok("off")
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .setup(|app| { ios_now_playing::setup(app.handle()); Ok(()) })
+        .setup(|app| {
+            ios_now_playing::setup(app.handle());
+            #[cfg(target_os = "windows")]
+            window_shape::setup(app);
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
+            set_desktop_glass,
             search_tracks,
             search_sources,
             recommend_catalog,
@@ -2365,6 +2473,7 @@ pub fn run() {
             music_reachable,
             get_lyrics,
             cover_art::cover_image_data,
+            cover_art::playlist_artwork,
             studio::set_quality,
             studio::artist_albums,
             studio::fastest_stream,

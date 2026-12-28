@@ -112,6 +112,8 @@ body:not(.eco-mode) :is(.pl-card,.search-bar,.card) {
 }
 #waveScene #waveLaunch {margin-top:clamp(5px,1.2cqh,12px);padding:0 12px;gap:6px;font-size:12px;background:color-mix(in srgb,var(--wave-accent) 18%,rgb(var(--bg2-rgb)));border:1px solid var(--line)}
 #waveLaunch[hidden]{display:none!important}
+html:is(.is-android,.is-ios) #waveLaunch {touch-action:manipulation}
+html:is(.is-android,.is-ios) #waveLaunch * {pointer-events:none}
 /* Balanced floating dock: track information, centered transport+seek, and reactions. */
 .wave-dock {
   --wave-accent:var(--dock-cover-accent,var(--accent));--wave-secondary:var(--dock-cover-secondary,var(--accent-2));--wave-edge:var(--dock-cover-edge,var(--accent));

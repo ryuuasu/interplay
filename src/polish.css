@@ -15,7 +15,7 @@
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
 }
 .eco-mode .glass-grain,[data-theme="amoled-black"] .glass-grain {display:none}
-@keyframes meshPulse {from{opacity:.42}to{opacity:.8}}
+@keyframes meshPulse {from{opacity:.16}to{opacity:.26}}
 @media(min-width:901px){
   html[data-theme="dynamic"]:not(.motion-off,.render-lite,.is-ios) body:not(.eco-mode) .ambient .orb {
     filter:blur(120px); animation-name:drift1,meshPulse; animation-duration:32s,9s;
@@ -361,7 +361,7 @@ body:not(.eco-mode) .transport .ctrl.play {
   :is(#tracksView:not(.radio-view),#playlistsView) > .view-head { padding-block:0 5px; }
 }
 @media (prefers-reduced-motion:reduce) {
-  #resultsList .track-item { transition:none; }
+  html:not(.force-app-motion) #resultsList .track-item { transition:none; }
 }
 body.eco-mode #resultsList .track-item { transition:none; }
 
@@ -430,7 +430,7 @@ body.eco-mode #resultsList .track-item { transition:none; }
   #sidebar .side-btn .nav-label {font-size:9px;letter-spacing:-.035em}
 }
 @media (prefers-reduced-motion:reduce) {
-  #sidebar .side-btn, #sidebar .side-btn > .ic {transition:none}
+  html:not(.force-app-motion) #sidebar .side-btn, html:not(.force-app-motion) #sidebar .side-btn > .ic {transition:none}
 }
 
 /* Bespoke mobile glyphs, wider icon capsules and a subtler selected card. */

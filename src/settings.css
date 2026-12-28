@@ -395,5 +395,5 @@
   #settingsTabs button span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #settingsView *, #settingsView *::after { transition: none; }
+  html:not(.force-app-motion) #settingsView *, html:not(.force-app-motion) #settingsView *::after { transition: none; }
 }

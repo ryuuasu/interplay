@@ -194,5 +194,5 @@
   #modalDonate .don-grid { padding-block: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #modalDonate .don-actions .btn, #modalDonate #btnCloseDonate { transition: none; }
+  html:not(.force-app-motion) #modalDonate :is(.don-actions .btn,#btnCloseDonate) { transition: none; }
 }

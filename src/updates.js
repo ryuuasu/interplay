@@ -37,18 +37,21 @@
     hint.textContent = '';
     if (update) {
       const ios = current.platform === 'ios';
-      install.textContent = ios ? 'Открыть релиз' : current.ready ? 'Установить' : 'Обновить · ' + Math.ceil(current.size / 1048576) + ' МБ';
+      install.textContent = ios ? 'Скачать IPA' : current.ready ? 'Установить' : 'Обновить · ' + Math.ceil(current.size / 1048576) + ' МБ';
       hint.textContent = ios
-        ? 'Скачайте IPA на компьютере и установите через Sideloadly с прежним Apple ID. Удалять INTERPLAY не нужно.'
+        ? 'Сохраните IPA в «Файлы» и установите через SideStore с прежним Apple ID.'
         : current.platform === 'android' ? 'Подтвердите установку в Android.' : 'После загрузки плеер закроется и запустится установщик.';
       install.onclick = async () => {
-        if (ios) return openExternalLink('https://github.com/ryuuasu/interplay-releases/releases/tag/v' + current.version + '-ios');
         busy = true;
         install.disabled = true;
         close.textContent = 'Свернуть';
         hint.textContent = status.textContent = 'Загружаем и проверяем файл…';
         try {
           await invoke('install_update', { version: current.version, downloadOnly: false });
+          if (ios) {
+            hint.textContent = status.textContent = 'IPA проверен. Сохраните его в «Файлы» или откройте в SideStore.';
+            install.textContent = 'Поделиться IPA';
+          }
           if (current.platform === 'android') {
             androidRelease = 'https://github.com/ryuuasu/interplay-releases/releases/tag/v' + current.version + '-android';
             if (!window.AndroidMedia?.installUpdate) throw 'Системный установщик недоступен.';

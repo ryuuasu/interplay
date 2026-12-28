@@ -25,7 +25,7 @@ window.waveScreen = (() => {
         <p class="wave-kicker">INTERPLAY <span></span> ПЕРСОНАЛЬНОЕ РАДИО</p>
         <h1 id="waveHeading">Моя волна</h1>
         <div class="wave-hero-actions"><button id="waveMood" type="button" aria-controls="waveOptions" aria-expanded="false" aria-label="Настроить настроение волны">${ic('sliders')}<span id="waveMoodText">Баланс · Любое настроение</span></button>
-        <button id="waveLaunch" type="button" hidden>${ic('play')} Слушать мою волну</button></div>
+        <button id="waveLaunch" type="button" hidden>${ic('play')}<span>Слушать мою волну</span></button></div>
       </div>
       <div class="wave-visual" aria-hidden="true">
         <div class="wave-halo"></div><canvas id="waveCanvas"></canvas>
@@ -99,7 +99,13 @@ window.waveScreen = (() => {
   const hero = scene.querySelector('.wave-hero'), canvas = $('waveCanvas');
   // Do not replace text nodes or rewrite attributes when player state has
   // not changed: transport and timeupdate can fire several times per second.
-  const putText = (node,value) => { if (node.textContent !== value) node.textContent = value; };
+  const putText = (node,value) => {
+    if(node.textContent===value)return;
+    node.textContent=value;
+    // Track/artist/mood changes animate once. Clocks and meters never do.
+    if(node===caption||node===artist||node.id==='waveMoodText')
+      animateUI(node,[{opacity:.42,translate:'0px 5px'},{opacity:1,translate:'0px 0px'}],250);
+  };
   const attr = (node,name,value) => { if (node.getAttribute(name) !== value) node.setAttribute(name,value); };
   const flag = (node,name,value) => { if (node[name] !== value) node[name] = value; };
   const style = (node,name,value) => { if (node.style.getPropertyValue(name) !== value) node.style.setProperty(name,value); };
@@ -193,11 +199,14 @@ window.waveScreen = (() => {
       const colors = [hsl2rgb(h,sat,.71),hsl2rgb(h+24,sat*.81,.48),hsl2rgb(h-28,sat*.72,.57)];
       ['accent','secondary','edge'].forEach((name,i) =>
         dock.style.setProperty('--dock-cover-'+name,'rgb('+colors[i].join(' ')+')'));
+      const linear=colors[0].map(value=>{const v=value/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
+      const luminance=.2126*linear[0]+.7152*linear[1]+.0722*linear[2];
+      dock.style.setProperty('--dock-cover-ink',luminance>.179?'#08101b':'#ffffff');
     } else {
-      for (const name of ['accent','secondary','edge']) dock.style.removeProperty('--dock-cover-'+name);
+      for (const name of ['accent','secondary','edge','ink']) dock.style.removeProperty('--dock-cover-'+name);
     }
   }
-  cover.onload = () => { cover.hidden = false; };
+  cover.onload = () => { cover.hidden = false; animateUI(cover,[{opacity:.25,scale:1.08},{opacity:1,scale:1}],320); };
   cover.onerror = () => { cover.hidden = true; };
   function upcoming(limit = 15) {
     const playing = S.personalWaveQueue && S.track;
@@ -225,6 +234,7 @@ window.waveScreen = (() => {
           (now?'<i class="eqbars"><b></b><b></b><b></b></i>':'')+'</button>'+
           (now?'':'<button data-remove="'+i+'" aria-label="Убрать из очереди">'+ic('x')+'</button>')+'</div>';
       }).join('');
+      revealItems(rows.children);
     }
     if (!rowTracks.length) putText(rows,caption.textContent);
   }
@@ -335,7 +345,7 @@ window.waveScreen = (() => {
     sphereFrame = 0;
     if (!canAnimateSphere()) return stopSphere();
     const playing = isWavePlaying();
-    const frame = mediaFrameTime(ts, lastSphereFrame, 1000 / (playing ? 120 : 30));
+    const frame = mediaFrameTime(ts, lastSphereFrame, visualFrameInterval(playing));
     if (frame !== lastSphereFrame) {
       lastSphereFrame = frame;
       if (!playing) {
@@ -402,7 +412,6 @@ window.waveScreen = (() => {
     }
     flag($('waveLaunch'),'hidden',!inWave || !!waveCurrent);
     flag($('waveLaunch'),'disabled',false);
-    $('waveLaunch').toggleAttribute('aria-busy', !!launchIntent);
     void paint(shown);
     const start = $('waveStart');
     const loading = !!current && el.play.classList.contains('busy');
@@ -434,19 +443,25 @@ window.waveScreen = (() => {
     if (opened === $('waveOrder')) queue(next,waveCurrent);
     if (launchIntent) tryLaunchWave();
   }
+  const launchButton = $('waveLaunch');
+  function setLaunchBusy(busy) {
+    if (busy) launchButton.setAttribute('aria-busy','true');
+    else launchButton.removeAttribute('aria-busy');
+    if (systemVolume) putText(launchButton.querySelector('span'), busy ? 'Подбираем треки…' : 'Слушать мою волну');
+  }
   function tryLaunchWave() {
     const intent = launchIntent;
     if (!intent) return false;
     if (!visible() || S.token !== intent.token) {
       launchIntent = null;
-      $('waveLaunch').removeAttribute('aria-busy');
+      setLaunchBusy(false);
       return false;
     }
     const next = upcoming(1)[0];
     const index = next ? S.wave.findIndex(t=>keyOf(t)===keyOf(next)) : -1;
     if (index < 0) return false;
     launchIntent = null;
-    $('waveLaunch').removeAttribute('aria-busy');
+    setLaunchBusy(false);
     playFrom(S.wave,index);
     return true;
   }
@@ -459,7 +474,7 @@ window.waveScreen = (() => {
       toast('Лайкните, послушайте или добавьте любимые треки в плейлист, чтобы собрать волну','wave');
       return;
     }
-    $('waveLaunch').setAttribute('aria-busy','true');
+    setLaunchBusy(true);
     // Reuse a running request and start as soon as its first verified song arrives.
     // A changed taste may start a replacement generation while the older IPC
     // calls finish. The older failure must not clear the new launch intent.
@@ -469,13 +484,38 @@ window.waveScreen = (() => {
       const replacement = waveRun?.loading;
       if (replacement && replacement!==pending) { void watch(replacement); return; }
       launchIntent = null;
-      $('waveLaunch').removeAttribute('aria-busy');
+      setLaunchBusy(false);
       if (visible() && S.token===intent.token) toast('Не нашли проверенных треков этих артистов. Добавьте другого исполнителя или попробуйте обновить волну позже.','wave');
       sync();
     });
     void watch(waveRun?.loading || generateWave(true));
   }
-  $('waveLaunch').onclick = launchWave;
+  // Mobile WebViews can drop the synthetic click after a touch. Start on
+  // release inside the button, without turning a scroll into playback.
+  launchButton.onclick = launchWave;
+  if (systemVolume) {
+    let tap = null, handledAt = -Infinity;
+    launchButton.addEventListener('touchstart', event => {
+      const finger = event.touches[0];
+      tap = event.touches.length === 1 ? {id:finger.identifier,x:finger.clientX,y:finger.clientY} : null;
+    }, {passive:true});
+    launchButton.addEventListener('touchcancel', () => { tap = null; });
+    launchButton.addEventListener('touchend', event => {
+      const start = tap, finger = event.changedTouches[0];
+      tap = null;
+      if (!start || !finger || finger.identifier !== start.id || event.touches.length) return;
+      if (event.cancelable) event.preventDefault();
+      handledAt = performance.now();
+      const rect = launchButton.getBoundingClientRect();
+      const {clientX:x,clientY:y} = finger;
+      if (Math.hypot(x-start.x,y-start.y) <= 14 &&
+          x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) launchWave();
+    }, {passive:false});
+    launchButton.onclick = event => {
+      if (event.detail && performance.now()-handledAt < 500) return;
+      launchWave();
+    };
+  }
   $('waveStart').onclick = () => {
     if (S.track) togglePlayback();
     else if (visible()) launchWave();

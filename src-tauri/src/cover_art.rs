@@ -8,6 +8,29 @@ use std::time::Duration;
 const MAX_ARTWORK: usize = 2 * 1024 * 1024;
 static REQUESTS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(3);
 
+// For imported rows that contained only names. Never select art by search rank alone.
+#[tauri::command]
+pub async fn playlist_artwork(artist: String, title: String, duration: u32) -> Option<String> {
+    if artist.trim().is_empty() || title.trim().is_empty() || artist.len() + title.len() > 2048 {
+        return None;
+    }
+    let query = format!("{artist} {title}");
+    let find = |rows: Vec<super::Track>| {
+        rows.into_iter().filter(|t| {
+            super::norm(&t.author) == super::norm(&artist)
+                && super::playback_title(&t.title, &t.author) == super::playback_title(&title, &artist)
+                && (duration == 0 || t.duration.abs_diff(duration) <= 3)
+        }).filter_map(|t| t.cover).find(|src| Url::parse(src).is_ok_and(|url| artwork_url(&url)))
+    };
+    let _slot = REQUESTS.acquire().await.ok()?;
+    tokio::time::timeout(Duration::from_secs(8), async {
+        if let Some(url) = super::search_yandex_meta(&query, 6).await.and_then(find) {
+            return Some(url);
+        }
+        super::search_itunes_meta(&query, 6).await.and_then(find)
+    }).await.ok().flatten()
+}
+
 fn artwork_url(url: &Url) -> bool {
     if url.scheme() != "https"
         || url.port().is_some()

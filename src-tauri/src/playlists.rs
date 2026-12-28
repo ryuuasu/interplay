@@ -181,6 +181,61 @@ fn vk_widget(url: &Url) -> Option<String> {
     ))
 }
 
+fn image_url(raw: &str) -> Option<String> {
+    let raw = raw.trim();
+    let url = if raw.starts_with("//") {
+        format!("https:{raw}")
+    } else if raw.starts_with("avatars.yandex.net/") || raw.starts_with("avatars.mds.yandex.net/") {
+        format!("https://{raw}")
+    } else {
+        raw.to_owned()
+    };
+    let parsed = Url::parse(&url).ok()?;
+    if parsed.scheme() != "https" || !parsed.username().is_empty() || parsed.password().is_some() {
+        return None;
+    }
+    Some(url.replace("%%", "400x400"))
+}
+
+// Embeds can carry a URL, an image object or an array of sizes. Only inspect
+// artwork fields on this recording; never borrow another playlist row's art.
+fn image_value(value: &Value) -> Option<String> {
+    match value {
+        Value::Array(values) => values.iter().find_map(image_value),
+        Value::Object(_) => ["url", "contentUrl", "sources"]
+            .iter().find_map(|key| image_value(&value[*key])),
+        Value::String(raw) => image_url(raw),
+        _ => None,
+    }
+}
+
+fn track_image(item: &Value) -> Option<String> {
+    [
+        &item["coverUri"], &item["ogImage"], &item["artwork_url"],
+        &item["coverArt"], &item["image"], &item["images"],
+        &item["album"]["images"], &item["album"]["coverArt"],
+        &item["albumOfTrack"]["coverArt"], &item["inAlbum"]["image"],
+        &item["albums"][0]["coverUri"], &item["albums"][0]["ogImage"],
+        &item["album"]["thumb"]["photo_600"], &item["album"]["thumb"]["photo_300"],
+        &item["album"]["thumb"]["photo_135"],
+    ].into_iter().find_map(image_value)
+}
+
+// Rich-track API and page metadata can be incomplete in different ways.
+// Match by recording, never by position in a potentially truncated list.
+fn restore_covers(target: &mut [Track], other: &[Track]) {
+    let covers: HashMap<_, _> = other.iter().filter_map(|t| {
+        Some(((t.author.as_str(), t.title.as_str()), (t.duration, t.cover.as_ref()?)))
+    }).collect();
+    for t in target.iter_mut().filter(|t| t.cover.is_none()) {
+        if let Some(&(duration, cover)) = covers.get(&(t.author.as_str(), t.title.as_str())) {
+            if t.duration == 0 || duration == 0 || t.duration.abs_diff(duration) <= 2 {
+                t.cover = Some(cover.clone());
+            }
+        }
+    }
+}
+
 fn vk_rows(doc: &Html, out: &mut Vec<Track>, seen: &mut HashMap<String, usize>) {
     let title =
         Selector::parse(".audio_row__title_inner, .audio_row__title, .audio_item__title, .audio_pl_snippet__song_title").unwrap();
@@ -188,9 +243,13 @@ fn vk_rows(doc: &Html, out: &mut Vec<Track>, seen: &mut HashMap<String, usize>) 
         Selector::parse(".audio_row__performers, .audio_item__artist, .audio_pl_snippet__artist")
             .unwrap();
     let time = Selector::parse(".audio_row__duration, .audio_item__duration").unwrap();
+    let image = Selector::parse("img").unwrap();
     for row in doc.select(
         &Selector::parse("[data-audio], .audio_row, .audio_item, .audio_pl_snippet__song").unwrap(),
     ) {
+        let row_cover = || row.select(&image).find_map(|img| {
+            ["data-src", "src"].into_iter().find_map(|attr| img.value().attr(attr).and_then(image_url))
+        });
         if let Some(v) = row.value().attr("data-audio").and_then(first_json) {
             if let (Some(t), Some(a)) = (v[3].as_str(), v[4].as_str()) {
                 let decode = |s: &str| {
@@ -207,8 +266,8 @@ fn vk_rows(doc: &Html, out: &mut Vec<Track>, seen: &mut HashMap<String, usize>) 
                 );
                 track.cover = v[14]
                     .as_str()
-                    .and_then(|s| s.split(',').rfind(|u| u.starts_with("https://")))
-                    .map(str::to_owned);
+                    .and_then(|s| s.split(',').rev().find_map(image_url))
+                    .or_else(row_cover);
                 push_unique(out, seen, track);
                 continue;
             }
@@ -221,11 +280,9 @@ fn vk_rows(doc: &Html, out: &mut Vec<Track>, seen: &mut HashMap<String, usize>) 
         };
         let artist = field(&author);
         if !artist.is_empty() {
-            push_unique(
-                out,
-                seen,
-                text_track(&field(&title), &artist, seconds(&field(&time)), "vk"),
-            );
+            let mut track = text_track(&field(&title), &artist, seconds(&field(&time)), "vk");
+            track.cover = row_cover();
+            push_unique(out, seen, track);
         }
     }
 }
@@ -245,16 +302,9 @@ fn inspect_json(
         for item in items {
             if let (Some(title), Some(artist)) = (item["title"].as_str(), item["subtitle"].as_str())
             {
-                push_unique(
-                    &mut result.tracks,
-                    seen,
-                    text_track(
-                        title,
-                        artist,
-                        (item["duration"].as_u64().unwrap_or(0) / 1000) as u32,
-                        source,
-                    ),
-                );
+                let mut track = text_track(title, artist, (item["duration"].as_u64().unwrap_or(0) / 1000) as u32, source);
+                track.cover = track_image(item);
+                push_unique(&mut result.tracks, seen, track);
             }
         }
         if !result.tracks.is_empty() {
@@ -450,7 +500,10 @@ pub(super) async fn import(input: String) -> Result<ImportResult, String> {
                     if data["tracks"].is_array() || data["volumes"].is_array() {
                         inspect_json(data, source, &mut full, &mut HashMap::new());
                         if full.tracks.len() > result.tracks.len() {
+                            restore_covers(&mut full.tracks, &result.tracks);
                             result = full;
+                        } else {
+                            restore_covers(&mut result.tracks, &full.tracks);
                         }
                     }
                 }
@@ -509,7 +562,7 @@ fn collect_json_tracks(
                         duration /= 1000;
                     }
                     let mut tr = text_track(title, name, duration as u32, default_src);
-                    tr.cover = v["artwork_url"].as_str().map(upgrade_cover);
+                    tr.cover = track_image(v);
                     push_unique(out, seen, tr);
                     return;
                 }
@@ -521,7 +574,9 @@ fn collect_json_tracks(
                         .as_str()
                         .or(v["byArtist"][0]["name"].as_str()),
                 ) {
-                    push_unique(out, seen, text_track(t, a, 0, default_src));
+                    let mut track = text_track(t, a, 0, default_src);
+                    track.cover = track_image(v);
+                    push_unique(out, seen, track);
                     return;
                 }
             }
@@ -537,18 +592,7 @@ fn collect_json_tracks(
                 {
                     let dur =
                         (map.get("durationMs").and_then(Value::as_u64).unwrap_or(0) / 1000) as u32;
-                    let cover = map
-                        .get("coverUri")
-                        .or_else(|| map.get("ogImage"))
-                        .and_then(Value::as_str)
-                        .map(|u| {
-                            format!(
-                                "https://{}",
-                                u.trim_start_matches("https://")
-                                    .trim_start_matches("//")
-                                    .replace("%%", "400x400")
-                            )
-                        });
+                    let cover = track_image(v);
                     push_unique(
                         out,
                         seen,
@@ -580,11 +624,7 @@ fn collect_json_tracks(
                     if !names.is_empty() {
                         let dur = (map.get("duration_ms").and_then(Value::as_u64).unwrap_or(0)
                             / 1000) as u32;
-                        let cover = v["album"]["images"]
-                            .as_array()
-                            .and_then(|arr| arr.first())
-                            .and_then(|i| i["url"].as_str())
-                            .map(str::to_string);
+                        let cover = track_image(v);
                         push_unique(
                             out,
                             seen,
@@ -684,9 +724,7 @@ async fn import_soundcloud(url: &str) -> Result<ImportResult, String> {
                 .trim()
                 .to_string();
             let dur = (item["duration"].as_u64().unwrap_or(0) / 1000) as u32;
-            let tr_cover = item["artwork_url"]
-                .as_str()
-                .map(upgrade_cover)
+            let tr_cover = track_image(item)
                 .or_else(|| cover.clone());
             let stream_url = item["media"]["transcodings"]
                 .as_array()
@@ -730,6 +768,52 @@ async fn import_soundcloud(url: &str) -> Result<ImportResult, String> {
         cover,
         tracks,
     })
+}
+
+#[cfg(test)]
+mod cover_tests {
+    use super::*;
+
+    #[test]
+    fn spotify_embed_keeps_each_artwork_in_long_lists() {
+        let rows: Vec<_> = (0..121).map(|i| serde_json::json!({
+            "title":format!("Song {i}"), "subtitle":"Band", "duration":180000,
+            "coverArt":{"sources":[{"url":""},{"url":format!("https://i.scdn.co/image/{i}")}]}
+        })).collect();
+        let page = format!("<script>{}</script>", serde_json::json!({"trackList":rows}));
+        let (result, _) = parse_page(&page, "spotify");
+        assert_eq!(result.tracks.len(), 121);
+        for (i, t) in result.tracks.iter().enumerate() {
+            assert_eq!(t.cover.as_ref().unwrap(), &format!("https://i.scdn.co/image/{i}"));
+        }
+    }
+
+    #[test]
+    fn yandex_album_fallback_and_reordered_api_results() {
+        let page = r#"<script>{"tracks":[{"title":"Song","artists":[{"name":"Band"}],
+            "durationMs":180000,"coverUri":null,"albums":[{"coverUri":"avatars.yandex.net/get-music-content/id/%%"}]}]}</script>"#;
+        let (result, _) = parse_page(page, "yandex");
+        let mut rows = vec![
+            text_track("Song", "Other", 180, "yandex"),
+            text_track("Song", "Band", 181, "yandex"),
+            text_track("Song", "Band", 210, "yandex"),
+        ];
+        restore_covers(&mut rows, &result.tracks);
+        assert!(rows[0].cover.is_none());
+        assert_eq!(rows[1].cover.as_deref(), Some("https://avatars.yandex.net/get-music-content/id/400x400"));
+        assert!(rows[2].cover.is_none());
+    }
+
+    #[test]
+    fn vk_row_and_recording_metadata_keep_https_covers() {
+        let page = r#"<div class="audio_item"><img src="data:image/gif;base64,x" data-src="//img.example/a">
+            <span class="audio_item__title">One</span><span class="audio_item__artist">Band</span></div>
+            <script>{"@type":"MusicRecording","name":"Two","byArtist":{"name":"Band"},
+                "image":["file:///local",{"contentUrl":"https://img.example/b"}]}</script>"#;
+        let (result, _) = parse_page(page, "vk");
+        assert_eq!(result.tracks[0].cover.as_deref(), Some("https://img.example/a"));
+        assert_eq!(result.tracks[1].cover.as_deref(), Some("https://img.example/b"));
+    }
 }
 
 #[cfg(test)]

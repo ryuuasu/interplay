@@ -98,9 +98,9 @@ class MainActivity : TauriActivity() {
     override fun onPause() {
         hidden = true
         super.onPause()
-        // Wry pauses this WebView on backgrounding. Keep only the audio WebView
-        // active, without resuming timers globally for the whole process.
-        if (playing) appWebView?.onResume()
+        // Wry pauses this WebView. A paused or switching track still needs
+        // its JS command handler for play, seek and skip from the media session.
+        if (playing || MusicService.running) appWebView?.onResume()
     }
 
     override fun onResume() {
@@ -381,7 +381,7 @@ class MainActivity : TauriActivity() {
             runOnUiThread {
                 if (isDestroyed || isFinishing || webViewRef !== appWebView) return@runOnUiThread
                 playing = isPlaying
-                if (hidden && isPlaying) appWebView?.onResume()
+                if (hidden && (isPlaying || MusicService.running)) appWebView?.onResume()
                 if (!isPlaying && !MusicService.running) return@runOnUiThread
                 try {
                     if (isPlaying && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

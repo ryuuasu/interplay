@@ -183,6 +183,7 @@ function insertPlaylistTracks(pl, tracks) {
     entries.push({...t, addedAt});
   }
   if (!entries.length) return {added:0, repeats:tracks.length};
+  fillPlaylistCovers(entries);
   const previous = pl.tracks;
   pl.tracks = previous.concat(entries);
   if (!savePlaylists()) { pl.tracks = previous; return {added:0, repeats:0, failed:true}; }

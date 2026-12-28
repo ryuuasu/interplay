@@ -115,7 +115,8 @@ pub async fn install_update(
     let ext = match PLATFORM {
         "windows" => "exe",
         "android" => "apk",
-        _ => return Err("Для установки требуется Sideloadly."),
+        "ios" => "ipa",
+        _ => return Err("Платформа не поддерживается."),
     };
     let r = check_update()
         .await?
@@ -166,6 +167,13 @@ pub async fn install_update(
     result?;
     if download_only {
         return Ok(());
+    }
+    #[cfg(target_os = "ios")]
+    {
+        unsafe extern "C" { fn ipx_share_update(path: *const std::ffi::c_char); }
+        let path = std::ffi::CString::new(target.to_str().ok_or(SAVE)?).map_err(|_| SAVE)?;
+        // The native bridge copies the path before dispatching to UIKit.
+        unsafe { ipx_share_update(path.as_ptr()); }
     }
     #[cfg(target_os = "windows")]
     {

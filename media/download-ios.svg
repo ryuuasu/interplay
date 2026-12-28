@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="205" height="62" viewBox="0 0 205 62" role="img" aria-label="Скачать iOS / iPadOS">
+<defs><linearGradient id="glass" x2="0" y2="1"><stop stop-color="#34343e"/><stop offset=".48" stop-color="#1b1b23"/><stop offset="1" stop-color="#111217"/></linearGradient><linearGradient id="rim"><stop stop-color="#bdbac7"/><stop offset="1" stop-color="#64606e"/></linearGradient></defs>
+<rect x="1" y="1" width="203" height="60" rx="15" fill="url(#glass)" stroke="url(#rim)" stroke-opacity=".85"/>
+<rect x="4" y="4" width="197" height="54" rx="12" fill="none" stroke="#fff" stroke-opacity=".05"/>
+<circle cx="31" cy="31" r="15" fill="#ffffff" fill-opacity=".09" stroke="#d3d0db" stroke-opacity=".2"/>
+<path d="M31 22v13m-5-5 5 5 5-5M24 37v3h14v-3" stroke="#e8e4f0" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="54" y="27" fill="#f3f1f8" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700">iOS / iPadOS</text>
+<text x="54" y="44" fill="#b5b2c2" font-family="Segoe UI,Arial,sans-serif" font-size="11">IPA · arm64</text>
+</svg>

@@ -245,7 +245,12 @@ async function strictCatalogFetch(run,artist,plan,receive=()=>{}) {
     (!plan.excludeIds || !plan.excludeIds.has(radioId(t))) && (!plan.discover || !window.studio.radio.heard(t)) && (!plan.discover || !isWaveOwned(t)));
   const existing=[...entry.resolved.values()].filter(t=>strictWaveCandidate(t,plan));
   if (existing.length) receive(existing);
-  const candidates=valid.filter(t=>!entry.resolved.has(radioId(t)) && (!entry.attempted.has(radioId(t)) || entry.attempted.get(radioId(t))<Date.now()-retry)).slice(0,4);
+  // A refresh after the retry delay must not keep probing the same unavailable
+  // first page. Prefer untouched recordings, then retry the oldest failures.
+  const lastProbe=t=>entry.attempted.get(radioId(t)) ?? -Infinity;
+  const pendingRows=valid.filter(t=>!entry.resolved.has(radioId(t)) && lastProbe(t)<Date.now()-retry);
+  if (run) pendingRows.sort((a,b)=>lastProbe(a)-lastProbe(b));
+  const candidates=pendingRows.slice(0,4);
   let complete=existing.slice();
   // Deliver each finished verified result promptly, never enqueue catalog-only rows.
   let cursor=0;
@@ -261,9 +266,10 @@ async function strictCatalogFetch(run,artist,plan,receive=()=>{}) {
     entry.resolved.set(id,item); complete.push(item);
     if (current()) receive(complete.slice());
   }};
-  // Give each taste artist a fair first probe before two workers from another
-  // artist can monopolize all four native slots.
-  await Promise.all(run?.initial ? [worker()] : [worker(),worker()]);
+  // Split the four native slots across the initial artists. A lone artist
+  // shouldn't wait for a stalled first recording before trying the next one.
+  const workers=run?.initial ? Math.max(1,Math.floor(4/plan.queries.length)) : 2;
+  await Promise.all(Array.from({length:Math.min(workers,candidates.length)},worker));
   return complete;
 }
 function resetWave() {
